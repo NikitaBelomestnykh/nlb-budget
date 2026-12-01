@@ -23,6 +23,7 @@ Working reference for future app work. Implemented styles live primarily in `ind
 
 ## Money, timeline and calendar
 - Budgeted = budget estimate; Expected = confirmed estimate; Actual = paid amount. Dates and forecasts never post payments without explicit confirmation. Preserve history and distinguish funding from received cash.
+- After Expected is confirmed, show Details as a compact visual summary with an Edit action; editing and reconfirming never records a payment. Keep related contact controls aligned.
 - Payment journey uses text and status colors: no date red, expected yellow, confirmed blue, paid green; clearly label partial and overdue states.
 - Show phases and custom/funding milestones on a horizontally scrollable production timeline with month headings, days and stronger week ticks. Dates belong on the bars/markers, revealed by hover, focus or touch. Payments belong on the calendar, not the production timeline.
 - Put the calendar below the timeline, distinguish money in/out, outline today in yellow, keep weeks equal-height and use separate cards for crowded-day details. Align controls and keep selected ranges consistent across display and PDF/CSV/ICS exports.
