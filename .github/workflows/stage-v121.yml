@@ -1,0 +1,72 @@
+name: Stage and publish v1.21.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/stage-v121.yml]
+permissions:
+  contents: write
+concurrency:
+  group: mac-release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Apply and verify tested source
+        run: |
+          test "$(git rev-parse HEAD^)" = f19987373df0641813d478d59fa320e801aabc34
+          test "$(git rev-parse HEAD~4)" = 901c685678269f3e6ee360c61f3a5d90bcd19b1b
+          cat release-patches/v121-*.part > /tmp/nlb-v121.patch
+          test "$(shasum -a 256 /tmp/nlb-v121.patch | cut -d' ' -f1)" = c2c21a5b05bd87671198b7c4a02c3e18581c247a0d5169d576ae1526b402d161
+          git apply --check /tmp/nlb-v121.patch
+          git apply /tmp/nlb-v121.patch
+          rm release-patches/v121-*.part
+          shasum -a 256 -c <<'HASHES'
+          66ec7d0990412ee61d70f6740665e963009cdfe789772d3868355d980ecce68b  DESIGN_STYLE.md
+          7add4a445dfa62ac4d7f9ede15bd38ddbf6a081d85b5e5a594c541c4ea5f1c58  USER_GUIDE.md
+          81cba01dc4cabbc3e9e1a216811cabf140f9b543d8243c8c1230b4b294a701d5  assets/guide.js
+          4340a8203c246de5332a9fea5ff55c533dd9acbbf57d1ac0e5265746f4ad5c94  assets/payments.css
+          7054f75ed39dcc317106f577e61c832e4d13422b39c247227145ffcff48c0fd3  index.html
+          5fa5714624f711ae42656a2086262fb8af0909f5171257d349f1e61172208fba  package.json
+          d12064bde9c5bccd8e5e7f9384585d967e9abc8b85419019c6f8e483b544a5d7  tests/calendar-v115.test.cjs
+          46e56d8bfb0ebc5ae927f3b7a33e3f486c4a566e57c58b09aaa5fb939526e04d  tests/navigation.test.cjs
+          1d4dad69f231c60765a8c76f0c1dadecf0897ecb828ab55e41997e806920e2d7  tests/next-design-v117.test.cjs
+          08f9ccb605174754de8f0d3c998dd20c0971a3b68eb56670dcc97e99845d5775  tests/payment-details-v120.test.cjs
+          82fa3dbfa378ee1c5dad0c2805faaf98b7e448d4fbb96b15c4f2a340bb9f344b  tests/vendor-example-local.test.cjs
+          0e0fbaef4b3b8146cec72dd87f9259d0c3069d611779137595c02e02a6376dc3  tests/vendor-workflow-local.test.cjs
+          79578059f439ba8a2382e593ecfae4fc9552679cd224dac0bbc3657ea2715e73  tests/compact-details-v121.test.cjs
+          HASHES
+      - name: Install dependencies and browser
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install chromium
+      - name: Run all financial and browser tests
+        run: |
+          for f in tests/*.test.cjs; do
+            if node "$f" > /tmp/nlb-test.log 2>&1; then cat /tmp/nlb-test.log; else
+              cat /tmp/nlb-test.log
+              msg=$(python3 -c 'from pathlib import Path; print(Path("/tmp/nlb-test.log").read_text()[-3000:].replace("%","%25").replace("\n","%0A").replace("\r","%0D"))')
+              echo "::error title=Failed test $f::$msg"
+              exit 1
+            fi
+          done
+      - name: Commit verified source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git add tests/compact-details-v121.test.cjs
+          git commit -m 'Release v1.21.0 compact details and calendars'
+          git push origin HEAD:main
+      - name: Build and publish Apple Silicon Mac release
+        run: npm run release:mac -- --arm64
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
