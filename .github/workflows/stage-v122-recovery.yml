@@ -1,0 +1,110 @@
+name: Verify, push and publish v1.22.0
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/stage-v122-recovery.yml]
+permissions:
+  contents: write
+concurrency:
+  group: mac-release
+  cancel-in-progress: true
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    outputs:
+      source: ${{ steps.publish-source.outputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Apply and verify tested source
+        run: |
+          test "$(git rev-parse HEAD^)" = 0e2fb30454da51ec07280488c33560449d68c41b
+          test "$(git rev-parse HEAD~8)" = 12ea1346607cda6c051367115f79fa8e0517d036
+          cat release-patches/v122-*.part > /tmp/nlb-v122.patch
+          test "$(shasum -a 256 /tmp/nlb-v122.patch | cut -d' ' -f1)" = 90b036b5c310839798ba7b5493c647f8f81bf0bb8c51de23d7fd32eda7cf3cf9
+          git apply --check /tmp/nlb-v122.patch
+          git apply /tmp/nlb-v122.patch
+          rm release-patches/v122-*.part
+          shasum -a 256 -c <<'HASHES'
+          ecc02d5dba60b3b444bf17b35bcb109743b406d7704c7634becb7f1cd0f32445  DESIGN_STYLE.md
+          3d2fb9e9fb9ac91bc5e1307291ae2640df2d004a97d542f1265a11a90da08e05  USER_GUIDE.md
+          fd19e8dcd040bd04ee5fb471b624cd2a763bf9022160a0b4ab31c56b1923eb65  assets/guide.js
+          a7fdfd0f1f12990d001e968a486670e2d25e3dfb483c7a63c6414046b5a5473a  assets/lifecycle-core.js
+          21cfb41a6e40c4e6c773adb314a8c0b7750ac732645ee202155b2cff97ef8b12  index.html
+          34bf2fbf07c2f3bc39e1162c1e8e077da0db9d7e1a08394ccdaf369c8586d999  package.json
+          0e6d515e50f8a2eee696ca6980946cc9780aca10ba24a691b0b147644682a9a6  tests/budget-renderer.sha256
+          9f228a30101098bb813619e2b7cb0284bb0337ea7a955b15b3ab89625d11dad5  tests/calendar-daily-local.test.cjs
+          89040ab5c1fefccb195c1992f006af6e9a6c27c9bb8ea54e2583b2d18f6b96c0  tests/calendar-export-v115.test.cjs
+          49f5dc45e811cda09de35377a0df4266e351384dbf94be53006f75f0cba315f3  tests/calendar-v115.test.cjs
+          984e91c18871fd4b16fc2580a12e46cf5d8e8e33a81aa76614284f6ddeb4e3b1  tests/compact-details-v121.test.cjs
+          bbba12fbc0fcbaaa9ebeb99367a48d256f896a09b8886c4334c545daef4d3327  tests/contact-csv-v115.test.cjs
+          5d5bf3ffb040563d2c7a71fbcaab88cbc91c788516b7a84d64005a1dd517f057  tests/contact-edit-v115.test.cjs
+          e8cb5b53f1a3ac9d9f48b618e3db4ce7982caeb37d74e9ac5c6b2abceafaed70  tests/crew-cast.test.cjs
+          49bf73c2c0474fe27385ef1965b05e0bc228b5a3024ee2ca5244088a784abf0d  tests/design-polish-v1201.test.cjs
+          96384a52d4f061b6ccacbc27810fbc32638ad22bfbe17419814ea20e5df4c95e  tests/design-v116.test.cjs
+          51beed1e421cd2abb937425ccf9d1cb6c91284400aed4130eafb8dede8475c4b  tests/grouping-v1161.test.cjs
+          cc4289cd439bc0cfa6b2497807c85b3a258d45b59e48bc7629d4fd0ac05bf419  tests/legacy-contact-v115.test.cjs
+          ecbd76ce3fe72137452210a1e27e4be3fb445ccb2180d7a5d88a938c51a6a147  tests/navigation-zero-v122.test.cjs
+          6e30696e6ffe0fad1074eec84eac65ba1e61bf4a83b3e035c5c339274b918bfd  tests/next-design-v117.test.cjs
+          f656669eb1af0260a3b04ba8af67b9f57361528b3ca38970304a551f44055c15  tests/payment-details-v120.test.cjs
+          122802cad9b57bbe33eea9b5be62258dae596149a3a4a3791101fab5d5369dd7  tests/payment-journey-v119.test.cjs
+          03e87b0b282287a827699ec35ebaa7f18f184834cb7b710ef35357b03652da60  tests/recipient-tbd-v118.test.cjs
+          e5ead2f385006c027a3b74044c27cfc2701cd14cf1639229b888bd64aba1594e  tests/timeline-calendar.test.cjs
+          9a8a322551431cc12cb6333f68ab25590567e921dd6f7ba488ecbdf24a037e92  tests/vendor-example-local.test.cjs
+          87e60edd52771bd534b056d384c2803eeabcb3a5c7f348ee7b3c8e4695c9eafb  tests/vendor-upload-button.test.cjs
+          23297b960cf425f4ab36d527460cfc3f256cdeb58efad7368736b0bf15ca70d0  tests/vendor-visual.test.cjs
+          4f8bfc668bbfe123c56d683de68ab9fed5f12b240fbd9aad47e5bc0587f342c3  tests/vendor-workflow-local.test.cjs
+          6384196f3a611149a6ab169868099799fba64fa82ab50fd74c3f9478ee64db03  tests/zero-lifecycle-v122.test.cjs
+          HASHES
+      - name: Install dependencies and browser
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Run all financial and browser tests
+        run: |
+          for f in tests/*.test.cjs; do
+            if node "$f" > /tmp/nlb-test.log 2>&1; then cat /tmp/nlb-test.log; else
+              cat /tmp/nlb-test.log
+              msg=$(python3 -c 'from pathlib import Path; print(Path("/tmp/nlb-test.log").read_text()[-3000:].replace("%","%25").replace("\n","%0A").replace("\r","%0D"))')
+              echo "::error title=Failed test $f::$msg"
+              exit 1
+            fi
+          done
+      - name: Commit verified source
+        id: publish-source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git add tests/navigation-zero-v122.test.cjs tests/zero-lifecycle-v122.test.cjs
+          git commit -m 'Release v1.22.0 navigation and zero-cost completion'
+          git push origin HEAD:main
+          echo "source=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  release:
+    needs: stage
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.stage.outputs.source }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies and browser
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install chromium
+      - name: Run all financial and browser tests
+        run: |
+          for f in tests/*.test.cjs; do node "$f" || exit 1; done
+      - name: Build and publish Apple Silicon Mac release
+        run: npm run release:mac -- --arm64
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
