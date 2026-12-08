@@ -19,6 +19,7 @@ Working reference for future app work. Implemented styles live primarily in `ind
 - Checkboxes use themed surfaces and yellow checked states, not default blue. Retain keyboard access and forced-color support.
 - Left-align All Payments as an explicit return action; do not restore breadcrumbs/back-forward controls to the payments workspace.
 - Group profile fields with clear headings, icons and circular avatars. Align action rows at the bottom of cards despite wrapped names. Keep field labels close and dropdown arrows comfortably inset; sort choices alphabetically where appropriate.
+- Use an explicit sidebar collapse / expand icon and a three-dot budget-options icon. Keep Setup destinations clear.
 - Keep frequently used filters visible on one row, horizontally scrollable when necessary. Searchable line selectors group accounts and sub-accounts. Dialogs scroll independently and lock background scrolling.
 
 ## Money, timeline and calendar

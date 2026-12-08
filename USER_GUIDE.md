@@ -1,4 +1,4 @@
-# NO LONGER BUDGET — User guide (v1.21.0)
+# NO LONGER BUDGET — User guide (v1.22.0)
 
 Current workflow; release history lives in GitHub and the Build Log.
 
@@ -69,7 +69,7 @@ Click the **# heading → Renumber**. Accounts renumber by hundreds within the c
 
 **Vendor dashboard:** Add a vendor, open it, upload agreements and link unassigned budget lines. Schedule each line separately. Use **Edit contact** and the circular logo button to add, change or remove a logo; save the contact to keep the change. Agreements are reusable on this computer; budget lines and payments are budget-specific.
 
-Setup opens Globals, Units, Fringes, Groups, Currency, Vendors, Payments & Timeline, Timeline & Funding and Documents. Globals hold reusable numbers, text or expressions such as `Day Rate * 5`. Type a global name into Description, QTY, UNIT, X or RATE; click the computed value to edit its expression.
+Setup opens Globals, Units, Fringes, Groups, Currency and the Payments, Timeline & Calendar, Cash Flow, Vendors, Crew, Cast, Documents and Downloads views. Globals hold reusable numbers, text or expressions such as `Day Rate * 5`. Type a global name into Description, QTY, UNIT, X or RATE; click the computed value to edit its expression.
 
 ### Fringes and groups without double-counting
 
@@ -271,3 +271,5 @@ No bank transfers/reconciliation, automatic document reading, payroll engine, li
 The support option is a placeholder: **Not active at the moment**. Buy us a coffee is disabled. It does not open a website, collect payment details, create a subscription or add a budget expense. The approved message includes: “Contribute once, regularly, or never—the app works exactly the same either way.”
 
 Any future support will go to No Longer Network. Stripe and the NLN website are not connected to this placeholder; hosting is being changed. There is no annual-cost claim or required contribution.
+
+For a line with a $0 expected cost and no payment history or outstanding obligations, select **Mark $0 as paid** and confirm. This explicitly completes the journey without recording money, dates or a recipient; those steps are marked not required. If the cost or obligations change, it no longer shows as paid. Use **Undo $0 paid** to remove the status. Payment plans are always visible on line pages.
