@@ -428,6 +428,10 @@
   .footer-item .footer-actual-row { display: block; font-size: 11px; font-weight: 600; color: #888; margin-top: 2px; }
   .footer-item .footer-variance { font-weight: 800; }
   .footer-item.grand .footer-actual-row { color: rgba(255,255,255,0.75); }
+  .manual-actual-under { color: #4ab876 !important; }
+  .manual-actual-equal { color: #f4b63f !important; }
+  .manual-actual-over { color: #f16b68 !important; }
+  .manual-actual-input { text-align: left; }
   .variance-over { color: #c0392b !important; }
   .variance-under { color: #1e8449 !important; }
   .col-actual input.actual { text-align: left; }
@@ -2144,7 +2148,31 @@
 
   function showActualsOn() {
     var b = active();
-    return false; // Legacy paid-ledger columns are replaced by the separate Actuals mode.
+    return !!(b && b.showManualActuals);
+  }
+
+  // Manual actuals never read or change the paid ledger.
+  function manualActualSummary(lines) {
+    var eligible = lines.filter(function (l) { return l.kind !== 'subtotal'; });
+    var entered = eligible.filter(function (l) { return window.NLBManualActuals.actualCents(l) !== null; });
+    var actual = entered.reduce(function (sum,l) { return sum + window.NLBManualActuals.actualCents(l); }, 0);
+    var budget = entered.reduce(function (sum,l) { return sum + Math.round(lineAmount(l) * 100); }, 0);
+    return {count: entered.length, total: eligible.length, actual: actual, budget: budget, complete: eligible.length > 0 && entered.length === eligible.length};
+  }
+  function manualLinesForAccount(a) { return a.subAccounts.reduce(function (x, sub) { return x.concat(sub.lines || []); }, []); }
+  function manualActualClass(m) { return !m.complete ? '' : m.actual < m.budget ? 'manual-actual-under' : m.actual > m.budget ? 'manual-actual-over' : 'manual-actual-equal'; }
+  function manualActualCell(m) { return '<td class="col-actual">' + (m.count ? fmt(m.actual / 100) + (m.complete ? '' : ' <small>(partial)</small>') : '—') + '</td>'; }
+  function manualStatus(m) { return !m.complete ? 'Actuals incomplete' : m.actual < m.budget ? 'Under budget' : m.actual > m.budget ? 'Over budget' : 'On budget'; }
+  function refreshManualActualColors() {
+    if (!showActualsOn()) return;
+    document.querySelectorAll('[data-manual-line-total]').forEach(function(el) {
+      var f = findSubAccount(el.dataset.subaccount), line = f && f.sub.lines.find(function(l) { return l.id === el.dataset.manualLineTotal; });
+      if (!line) return;
+      var m = manualActualSummary([line]);
+      el.classList.remove('manual-actual-under','manual-actual-equal','manual-actual-over');
+      var cls = manualActualClass(m); if (cls) el.classList.add(cls);
+      el.setAttribute('aria-label', 'Budgeted total ' + fmt(lineAmount(line)) + ' · ' + manualStatus(m));
+    });
   }
 
   function fringeAmountForAccount(a) {
@@ -2362,7 +2390,7 @@
     });
     var th = table.querySelector('th.col-unit');
     if (th) th.style.width = width + 'px';
-    table.style.minWidth = (width + 44 + 180 + 56 + 50 + 88 + 112 + (showActualsOn() ? 330 : 0)) + 'px';
+    table.style.minWidth = (width + 44 + 180 + 56 + 50 + 88 + 112 + (showActualsOn() ? 118 : 0)) + 'px';
   }
 
   function commitFocusedEditor() {
@@ -2483,20 +2511,13 @@
 
   function accountRowHTML(a) {
     var actualsCells = '';
-    if (showActualsOn()) {
-      var av = accountActualTotal(a);
-      var bv = accountSubtotal(a);
-      var ef = accountEstimatedFinalTotal(a);
-      var v = ef - bv;
-      actualsCells = '<td class="col-actual">' + fmt(av) + '</td>' +
-        '<td class="col-variance ' + varianceClass(v) + '">' + fmtVariance(v) + '</td>' +
-        '<td class="col-estfinal">' + fmt(ef) + '</td>';
-    }
+    var m = manualActualSummary(manualLinesForAccount(a));
+    if (showActualsOn()) actualsCells = manualActualCell(m);
     return '<tr class="clickable" data-action="open-account" data-kind="account" data-parent="' + a.group + '" data-id="' + a.id + '">' +
       '<td class="col-drag">' + rowGripHTML('account', a.group, a.id) + '</td>' +
       '<td class="col-num"><input type="text" inputmode="numeric" maxlength="4" class="num" data-kind="account" data-id="' + a.id + '" data-field="num" value="' + esc(a.num) + '" aria-label="Account number" onclick="event.stopPropagation()"></td>' +
       '<td class="name-cell">' + esc(a.name) + '</td>' +
-      '<td class="col-total">' + fmt(accountSubtotal(a)) + '</td>' +
+      '<td class="col-total ' + (showActualsOn() ? manualActualClass(m) : '') + '" aria-label="' + (showActualsOn() ? esc(manualStatus(m)) : 'Budgeted total') + '">' + fmt(accountSubtotal(a)) + '</td>' +
       actualsCells +
       '</tr>';
   }
@@ -2511,20 +2532,13 @@
 
   function subAccountRowHTML(account, s) {
     var actualsCells = '';
-    if (showActualsOn()) {
-      var av = subAccountActualTotal(s);
-      var bv = subAccountTotal(s);
-      var ef = subAccountEstimatedFinalTotal(s);
-      var v = ef - bv;
-      actualsCells = '<td class="col-actual">' + fmt(av) + '</td>' +
-        '<td class="col-variance ' + varianceClass(v) + '">' + fmtVariance(v) + '</td>' +
-        '<td class="col-estfinal">' + fmt(ef) + '</td>';
-    }
+    var m = manualActualSummary(s.lines || []);
+    if (showActualsOn()) actualsCells = manualActualCell(m);
     return '<tr class="clickable" data-action="open-subaccount" data-kind="subaccount" data-parent="' + account.id + '" data-id="' + s.id + '">' +
       '<td class="col-drag">' + rowGripHTML('subaccount', account.id, s.id) + '</td>' +
       '<td class="col-num"><input type="text" inputmode="numeric" maxlength="4" class="num" data-kind="subaccount" data-account="' + account.id + '" data-id="' + s.id + '" data-field="num" value="' + esc(s.num) + '" aria-label="Sub-account number" onclick="event.stopPropagation()"></td>' +
       '<td class="name-cell">' + esc(s.name) + '</td>' +
-      '<td class="col-total">' + fmt(subAccountTotal(s)) + '</td>' +
+      '<td class="col-total ' + (showActualsOn() ? manualActualClass(m) : '') + '" aria-label="' + (showActualsOn() ? esc(manualStatus(m)) : 'Budgeted total') + '">' + fmt(subAccountTotal(s)) + '</td>' +
       actualsCells +
       '</tr>';
   }
@@ -2536,13 +2550,8 @@
       ? '<input type="checkbox" class="bulk-line-checkbox" data-id="' + l.id + '" aria-label="Select line"' + (selectedLineIds[l.id] ? ' checked' : '') + '>'
       : rowGripHTML('line', s.id, l.id);
     var actualsCells = '';
-    if (showActualsOn()) {
-      var lv = lineEstimatedFinal(l) - lineAmount(l);
-      actualsCells =
-        '<td class="col-actual"><div class="money"><span class="dollar">' + esc(currencySymbol()) + '</span><input type="text" inputmode="decimal" class="actual" data-subaccount="' + s.id + '" data-id="' + l.id + '" data-field="actual" value="' + esc(l.actual) + '" aria-label="Actual"></div></td>' +
-        '<td class="col-variance ' + varianceClass(lv) + '">' + fmtVariance(lv) + '</td>' +
-        '<td class="col-estfinal">' + fmt(lineEstimatedFinal(l)) + '</td>';
-    }
+    var m = manualActualSummary([l]), value = window.NLBManualActuals.actualCents(l);
+    if (showActualsOn()) actualsCells = '<td class="col-actual"><div class="money"><span class="dollar">' + esc(currencySymbol()) + '</span><input type="text" inputmode="decimal" class="manual-actual-input" data-manual-line="' + esc(l.id) + '" data-manual-sub="' + esc(s.id) + '" value="' + (value === null ? '' : esc((value / 100).toFixed(2))) + '" placeholder="—" aria-label="Actual for ' + esc(l.description || 'line') + '"></div></td>';
     return '<tr data-subaccount="' + s.id + '" data-kind="line" data-parent="' + s.id + '" data-id="' + l.id + '"' + (selectedLineIds[l.id] ? ' class="row-selected"' : '') + '>' +
       '<td class="col-drag">' + dragCellHtml + '</td>' +
       '<td><div class="desc-cell">' + lineGroupBarHTML(s, l) + '<input class="desc" data-subaccount="' + s.id + '" data-id="' + l.id + '" data-field="description" value="' + esc(l.description) + '" aria-label="Description"><button type="button" class="notes-btn' + (hasNote ? ' has-note' : '') + '" data-action="toggle-notes" data-subaccount="' + s.id + '" data-id="' + l.id + '" title="Notes" aria-label="Notes">' + (hasNote ? '&#9673;' : '&#9678;') + '</button></div></td>' +
@@ -2550,21 +2559,14 @@
       '<td class="col-unit"><input class="unit" list="unit-options" data-subaccount="' + s.id + '" data-id="' + l.id + '" data-field="unit" value="' + esc(unitDisplayValue(l)) + '" aria-label="Unit"></td>' +
       '<td class="col-x"><input type="text" inputmode="decimal" class="x" data-subaccount="' + s.id + '" data-id="' + l.id + '" data-field="x" value="' + esc(l.x) + '" aria-label="Multiplier"></td>' +
       '<td class="col-rate"><div class="money"><span class="dollar">' + esc(currencySymbol()) + '</span><input type="text" inputmode="decimal" class="rate" data-subaccount="' + s.id + '" data-id="' + l.id + '" data-field="rate" value="' + esc(l.rate) + '"' + (l.globalId ? " readonly" : "") + ' aria-label="Rate"></div></td>' +
-      '<td class="col-total" id="amt-' + l.id + '">' + fmt(lineAmount(l)) + '</td>' +
+      '<td class="col-total ' + (showActualsOn() ? manualActualClass(m) : '') + '" data-manual-line-total="' + esc(l.id) + '" data-subaccount="' + esc(s.id) + '" aria-label="' + (showActualsOn() ? esc(manualStatus(m)) : 'Budgeted total') + '" id="amt-' + l.id + '">' + fmt(lineAmount(l)) + '</td>' +
       actualsCells +
       '</tr>';
   }
 
   function subtotalRowHTML(s, item, runningValue, runningActual, runningEstFinal) {
     var actualsCells = '';
-    if (showActualsOn()) {
-      var av = runningActual || 0;
-      var ef = runningEstFinal != null ? runningEstFinal : runningValue;
-      var v = ef - runningValue;
-      actualsCells = '<td class="col-actual">' + fmt(av) + '</td>' +
-        '<td class="col-variance ' + varianceClass(v) + '">' + fmtVariance(v) + '</td>' +
-        '<td class="col-estfinal">' + fmt(ef) + '</td>';
-    }
+    if (showActualsOn()) actualsCells = '<td class="col-actual">—</td>';
     return '<tr class="subtotal-row" data-subaccount="' + s.id + '" data-kind="line" data-parent="' + s.id + '" data-id="' + item.id + '">' +
       '<td class="col-drag">' + rowGripHTML('line', s.id, item.id) + '</td>' +
       '<td class="subtotal-label" colspan="5">Subtotal</td>' +
@@ -2581,14 +2583,7 @@
 
   function fringeRowHTML(account, sub, amount, actualAmount, hotCostAmount) {
     var actualsCells = '';
-    if (showActualsOn()) {
-      var av = actualAmount || 0;
-      var ef = hotCostAmount != null ? hotCostAmount : av;
-      var v = ef - amount;
-      actualsCells = '<td class="col-actual">' + fmt(av) + '</td>' +
-        '<td class="col-variance ' + varianceClass(v) + '">' + fmtVariance(v) + '</td>' +
-        '<td class="col-estfinal">' + fmt(ef) + '</td>';
-    }
+    if (showActualsOn()) actualsCells = '<td class="col-actual" title="Manual Actuals are base costs; fringes are separate">—</td>';
     return '<tr class="fringe-row" data-subaccount="' + sub.id + '">' +
       '<td class="col-drag"></td>' +
       '<td class="fringe-label" colspan="5">' + esc(accountFringeLineNum(account)) + ' — Fringes</td>' +
@@ -2606,7 +2601,7 @@
       '<th class="col-num" data-scope="sheet" data-parent="' + g.value + '" data-col="num"><button type="button" class="renumber-heading" data-action="open-renumber" data-scope="sheet" data-parent="' + g.value + '" aria-label="Renumber accounts">#</button></th>' +
       thHTML('sheet', 'desc', 'Description', 'col-desc') +
       thHTML('sheet', 'total', 'Total', 'col-total') +
-      (showActualsOn() ? thHTML('sheet', 'actual', 'Actual', 'col-actual') + thHTML('sheet', 'variance', 'Variance', 'col-variance') + thHTML('sheet', 'estfinal', 'Expected', 'col-estfinal') : '') +
+      (showActualsOn() ? thHTML('sheet', 'actual', 'Actual', 'col-actual') : '') +
       '</tr></thead><tbody>' + accounts.map(accountRowHTML).join('') + '</tbody></table>' +
       '<button class="add-account" data-group="' + g.value + '">+ Add account</button>' +
       '<div class="group-foot"><span>' + g.label + '</span><span class="right" id="total-' + g.value + '">' + fmt(groupTotal(g.value)) + '</span></div>' +
@@ -2685,7 +2680,7 @@
       '<div class="toolbar-group">' +
       '<button type="button" class="btn btn-ghost" data-action="lock-budget" aria-label="Lock or re-lock budget">' + LOCK_ICON + '<span>' + (b.locked ? 'Re-lock Original' : 'Lock Budget') + '</span></button>' +
       (b.locked ? '<button type="button" class="btn btn-ghost" data-action="unlock-budget">Unlock</button>' : '') +
-      '<button type="button" class="btn btn-ghost actuals-toggle-btn' + '' + '" data-action="toggle-actuals">' + 'Actuals mode' + '</button>' +
+      '<button type="button" class="btn btn-ghost actuals-toggle-btn' + (showActualsOn() ? ' on' : '') + '" data-action="toggle-actuals" aria-pressed="' + showActualsOn() + '">' + (showActualsOn() ? 'Hide Actuals' : 'Show Actuals') + '</button>' +
       '</div>' +
       '<div class="toolbar-budget-title" title="' + esc(b.title) + '">' + esc(b.title) + '</div>' +
       '<div class="toolbar-group" style="margin-left:auto;">' +
@@ -2702,7 +2697,7 @@
     var el = document.getElementById('app-toolbar');
     if (!el) return;
     var b = active();
-    var sig = b ? (b.id + '|' + b.title + '|' + b.locked + '|' + b.showActuals + '|' + b.currency + '|' + !!deferredInstallPrompt) : 'none|' + !!deferredInstallPrompt;
+    var sig = b ? (b.id + '|' + b.title + '|' + b.locked + '|' + b.showManualActuals + '|' + b.currency + '|' + !!deferredInstallPrompt) : 'none|' + !!deferredInstallPrompt;
     if (sig !== lastToolbarSig) {
       lastToolbarSig = sig;
       el.innerHTML = toolbarHTML();
@@ -2757,7 +2752,7 @@
       '<th class="col-num" data-scope="account" data-col="num"><button type="button" class="renumber-heading" data-action="open-renumber" data-scope="account" data-parent="' + account.id + '" aria-label="Renumber sub-accounts">#</button></th>' +
       thHTML('account', 'desc', 'Description', 'col-desc') +
       thHTML('account', 'total', 'Total', 'col-total') +
-      (showActualsOn() ? thHTML('account', 'actual', 'Actual', 'col-actual') + thHTML('account', 'variance', 'Variance', 'col-variance') + thHTML('account', 'estfinal', 'Expected', 'col-estfinal') : '') +
+      (showActualsOn() ? thHTML('account', 'actual', 'Actual', 'col-actual') : '') +
       '</tr></thead>' +
       '<tbody>' + rows + '</tbody>' +
       '</table></div>' +
@@ -2825,6 +2820,7 @@
         ? '<div class="bulk-fringe-bar"><span>Applying <b>' + esc(bulkGroupNamesLabel(bulkGroupMode.groupIds)) + '</b> to the checked lines.</span><button type="button" class="btn btn-ghost" data-action="bulk-group-select-all">Select all</button><button type="button" class="btn btn-ghost" data-action="bulk-group-cancel">Cancel</button><button type="button" class="btn btn-primary" data-action="bulk-group-apply">Apply to selected (' + selectedLineIdList().length + ')</button></div>'
         : '') +
       '<div class="sheet">' +
+      (showActualsOn() ? '<p class="hint">Actuals compare base costs only (excluding fringes). Green is under budget, yellow is on budget, and red is over budget. Blank means not entered.</p>' : '') +
       '<div class="lines-scroll"><table class="lines-table detail-table">' +
       '<thead><tr>' +
       rowHeaderHTML('line', sub.id) +
@@ -2834,7 +2830,7 @@
       thHTML('detail', 'x', 'X', 'col-x') +
       thHTML('detail', 'rate', 'RATE', 'col-rate') +
       thHTML('detail', 'total', 'TOTAL', 'col-total') +
-      (showActualsOn() ? thHTML('detail', 'actual', 'ACTUAL', 'col-actual') + thHTML('detail', 'variance', 'VARIANCE', 'col-variance') + thHTML('detail', 'estfinal', 'EXPECTED', 'col-estfinal') : '') +
+      (showActualsOn() ? thHTML('detail', 'actual', 'Actual', 'col-actual') : '') +
       '</tr></thead>' +
       '<tbody>' + rows + '</tbody>' +
       '</table></div>' +
@@ -2886,7 +2882,7 @@
   function toggleActuals() {
     var b = active();
     if (!b) return;
-    b.showActuals = !b.showActuals;
+    b.showManualActuals = !b.showManualActuals;
     save();
     render();
   }
@@ -2971,6 +2967,7 @@
     var grandV = document.getElementById('total-grand-variance');
     if (grandV) { var gv2 = grandTotalEstFinal() - grandTotal(); grandV.textContent = fmtVariance(gv2); grandV.className = 'right ' + varianceClass(gv2); }
     renderFooter();
+    refreshManualActualColors();
   }
 
   function addLine(subAccountId) {
@@ -4999,7 +4996,7 @@
   }
 
   function notesRowHTML(s, l) {
-    return '<tr class="notes-row" data-subaccount="' + s.id + '"><td class="col-drag"></td><td colspan="' + (showActualsOn() ? 9 : 6) + '">' +
+    return '<tr class="notes-row" data-subaccount="' + s.id + '"><td class="col-drag"></td><td colspan="' + (showActualsOn() ? 7 : 6) + '">' +
       '<div class="notes-line"><label>NOTES</label><input type="text" data-action="edit-notes" data-subaccount="' + s.id + '" data-id="' + l.id + '" placeholder="Add a note..." value="' + esc(l.notes || '') + '" aria-label="Line note"></div>' +
       '</td></tr>';
   }
@@ -6401,23 +6398,26 @@
   const simpleOldDecorate=pmDecorate;pmDecorate=function(){simpleOldDecorate();document.querySelectorAll('.lc-total-symbol').forEach(el=>{el.setAttribute('aria-label','Open payments');el.dataset.tooltip='Open payments';});};
   const simpleOldAction=pmAction;pmAction=async function(action,id){if(action==='simple-plan'){if(!pmRow(id))throw Error('Budget line no longer exists.');pm.form={kind:'simple-plan',value:{lineId:id},postId:pmId()};return pmRender();}if(action==='simple-cancel'){const p=pmCF().schedules.find(x=>x.id===id);if(!p||p.cancelled)throw Error('Payment not found.');return showConfirm('Cancel the unpaid remainder of this entire payment? Paid history and attachments stay unchanged.'+(p.invoiceId?' Its linked invoice will show as cancelled.':''),()=>pmCommit(()=>{const live=pmCF().schedules.find(x=>x.id===id);if(!live||live.cancelled)throw Error('Payment no longer available.');live.cancelled=true;}));}if(action==='simple-edit'){const p=pmCF().schedules.find(x=>x.id===id);if(!p||!p.simplified||p.cancelled||pmCF().ledger.some(e=>e.scheduleId===id))throw Error('Payment cannot be edited.');pm.form={kind:'simple-edit',value:{id:p.id},postId:pmId()};return pmRender();}if(action==='simple-date'){const p=pmCF().schedules.find(x=>x.id===id);if(!p||p.cancelled)throw Error('Payment not found.');pm.form={kind:'simple-date',value:{id:p.id},postId:pmId()};return pmRender();}if(action==='simple-pay'){const p=pmCF().schedules.find(x=>x.id===id);if(!p||p.cancelled)throw Error('Payment not found.');pm.form={kind:'simple-pay',value:{id:p.id},postId:pmId()};return pmRender();}return simpleOldAction(action,id);};
 
-  // Manual actuals mode: separate from the ledger and from payment status.
-  // Existing ledger-based actuals remain stored and are not silently migrated.
-  function simpleActualsClose(){document.getElementById('simple-actuals-layer')?.remove();pmLockBackground(false);document.querySelector('[data-action="toggle-actuals"]')?.focus();}
-  function simpleActualsRender(){
-    const layer=document.getElementById('simple-actuals-layer'), b=active();if(!layer||!b)return;
-    const rows=PC.lines(b), A=window.NLBManualActuals;
-    const entered=rows.filter(r=>A.actualCents(r.line)!==null), actual=entered.reduce((n,r)=>n+A.actualCents(r.line),0), budget=entered.reduce((n,r)=>n+Math.round(lineAmount(r.line)*100),0);
-    const fmtCents=n=>fmt(n/100);
-    layer.querySelector('.simple-actuals-body').innerHTML=`<p class="pm-note">Enter the actual base cost for each line to compare it with the budget. Blank means not entered; zero is a valid actual. Fringes are not included here. Entering an actual does not mark anything paid. Previous payment records are unchanged.</p><div class="simple-actuals-summary"><strong>${entered.length} of ${rows.length} lines entered</strong><span>Actual: ${fmtCents(actual)}</span><span>Budget for entered lines: ${fmtCents(budget)}</span><span>Difference: ${entered.length?fmtVariance((actual-budget)/100):'—'}</span></div><label class="pm-field"><span class="pm-field-label">Search budget lines</span><input type="search" class="simple-actual-search" placeholder="Account number or line name"></label><div class="pm-scroll"><table class="pm-table"><thead><tr><th>Account / budget line</th><th>Budgeted base</th><th>Actual base</th><th>Difference</th></tr></thead><tbody>${rows.map(r=>{const value=A.actualCents(r.line), planned=Math.round(lineAmount(r.line)*100);return `<tr class="simple-actual-row" data-search="${esc([r.account.num,r.account.name,r.sub.num,r.sub.name,r.line.description].join(' ').toLowerCase())}"><td>${esc(r.account.num+' / '+r.sub.num)}<br><strong>${esc(r.line.description||'Untitled line')}</strong></td><td>${fmtCents(planned)}</td><td><label><span class="simple-visually-hidden">Actual for ${esc(r.line.description||'line')}</span><input class="simple-actual-input" data-line-id="${esc(r.line.id)}" inputmode="decimal" value="${value===null?'':esc((value/100).toFixed(2))}" placeholder="Not entered"></label></td><td data-actual-diff="${esc(r.line.id)}">${value===null?'—':fmtVariance((value-planned)/100)}</td></tr>`;}).join('')||'<tr><td colspan="4">Add budget lines to enter actual costs.</td></tr>'}</tbody></table></div>`;
-  }
-  function simpleActualsOpen(){if(!active())return;let layer=document.getElementById('simple-actuals-layer');if(!layer){layer=document.createElement('div');layer.id='simple-actuals-layer';layer.className='pm-backdrop';layer.innerHTML='<section class="pm-workspace simple-actuals-workspace" role="dialog" aria-modal="true" aria-label="Actuals mode"><div class="pm-head"><h2>Actuals mode</h2><button type="button" class="icon-btn" data-simple-actuals-close aria-label="Close actuals mode">×</button></div><div class="pm-body simple-actuals-body"></div></section>';document.body.appendChild(layer);}
-    // Keep the actuals dialog outside the budget's inert subtree.
-    pmLockBackground(true);layer.inert=false;simpleActualsRender();layer.querySelector('[data-simple-actuals-close]').focus();}
-  document.addEventListener('click',function(e){const open=e.target.closest('[data-action="toggle-actuals"]');if(open){e.preventDefault();e.stopImmediatePropagation();simpleActualsOpen();return;}if(e.target.closest('[data-simple-actuals-close]')){e.preventDefault();e.stopImmediatePropagation();simpleActualsClose();}},true);
-  document.addEventListener('input',function(e){if(!e.target.matches('.simple-actual-search'))return;const q=e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);document.querySelectorAll('.simple-actual-row').forEach(row=>row.hidden=!q.every(term=>row.dataset.search.includes(term)));},true);
-  document.addEventListener('change',function(e){const input=e.target.closest('.simple-actual-input');if(!input)return;e.stopImmediatePropagation();const row=PC.lines(active()).find(r=>r.line.id===input.dataset.lineId);if(!row)return;try{const A=window.NLBManualActuals, updated=A.withActual(row.line,input.value);const had=Object.prototype.hasOwnProperty.call(row.line,'manualActualCents'), previous=row.line.manualActualCents;snapshotState();if(Object.prototype.hasOwnProperty.call(updated,'manualActualCents'))row.line.manualActualCents=updated.manualActualCents;else delete row.line.manualActualCents;try{save();}catch(err){if(had)row.line.manualActualCents=previous;else delete row.line.manualActualCents;throw err;}const value=A.actualCents(row.line);input.value=value===null?'':(value/100).toFixed(2);const diff=input.closest('tr').querySelector('[data-actual-diff]');if(diff)diff.textContent=value===null?'—':fmtVariance(value/100-lineAmount(row.line));const rows=PC.lines(active()),entered=rows.filter(r=>A.actualCents(r.line)!==null),actual=entered.reduce((n,r)=>n+A.actualCents(r.line),0),budget=entered.reduce((n,r)=>n+Math.round(lineAmount(r.line)*100),0);document.querySelector('.simple-actuals-summary').innerHTML=`<strong>${entered.length} of ${rows.length} lines entered</strong><span>Actual: ${fmt(actual/100)}</span><span>Budget for entered lines: ${fmt(budget/100)}</span><span>Difference: ${entered.length?fmtVariance((actual-budget)/100):'—'}</span>`;}catch(error){input.setCustomValidity(error.message);input.reportValidity();input.setCustomValidity('');}},true);
-  document.addEventListener('keydown',function(e){const layer=document.getElementById('simple-actuals-layer');if(!layer)return;if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();simpleActualsClose();return;}if(e.key==='Tab'){const items=Array.from(layer.querySelectorAll('button,input')).filter(el=>!el.disabled&&el.getClientRects().length);if(!items.length)return;const first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}},true);
+  // Inline Actuals are independent of payment status and paid-ledger fields.
+  document.addEventListener('change', function(e) {
+    var input = e.target.closest('.manual-actual-input'); if (!input) return;
+    e.stopImmediatePropagation();
+    var found = findSubAccount(input.dataset.manualSub), line = found && found.sub.lines.find(function(l) { return l.id === input.dataset.manualLine; });
+    if (!line) return;
+    var A = window.NLBManualActuals, previous = A.actualCents(line);
+    try {
+      var updated = A.withActual(line, input.value);
+      snapshotState();
+      if (Object.prototype.hasOwnProperty.call(updated, 'manualActualCents')) line.manualActualCents = updated.manualActualCents;
+      else delete line.manualActualCents;
+      try { save(); } catch (error) { if (previous === null) delete line.manualActualCents; else line.manualActualCents = previous; throw error; }
+      var value = A.actualCents(line); input.value = value === null ? '' : (value / 100).toFixed(2);
+      refreshComputed();
+    } catch(error) {
+      input.value = previous === null ? '' : (previous / 100).toFixed(2);
+      input.setCustomValidity(error.message); input.reportValidity(); input.setCustomValidity('');
+    }
+  }, true);
 
   window.NLBPaymentApp.open=(...args)=>pmOpen(...args);
   window.NLBPaymentApp.close=()=>pmClose();
