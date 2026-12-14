@@ -1,0 +1,48 @@
+name: Verify simplified v2 on Mac
+on:
+  push:
+    branches: [work/simplified-workflow-v2]
+    paths: [.github/workflows/verify-simplified-v2-mac.yml]
+permissions:
+  contents: write
+concurrency:
+  group: simplified-v2-mac-verification
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f0caf2b5420bd7cb8d9f73f33ae0780a4517d1ba
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install dependencies and browser
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install chromium
+      - name: Test current financial, calendar, backup and browser workflows
+        run: |
+          node --test --test-concurrency=1 \
+            tests/payments-core.test.cjs tests/lifecycle-core.test.cjs \
+            tests/simple-payment-core.test.cjs tests/manual-actuals-core.test.cjs \
+            tests/simple-actuals-ui.test.cjs tests/simple-payments-ui.test.cjs \
+            tests/simple-backup-ui.test.cjs tests/simple-guide.test.cjs \
+            tests/simple-calendar-design.test.cjs tests/simple-navigation-zero.test.cjs \
+            tests/calendar-daily-local.test.cjs tests/calendar-export-v115.test.cjs \
+            tests/calendar-v115.test.cjs tests/timeline-calendar.test.cjs \
+            tests/budget-pdf.test.cjs tests/guide.test.cjs tests/navigation.test.cjs \
+            tests/zero-lifecycle-v122.test.cjs
+      - name: Build Apple Silicon installer without publishing
+        run: npm run dist:mac -- --arm64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simplified-v2-arm64-candidate
+          path: |
+            release/*.dmg
+            release/*-mac.zip
+          if-no-files-found: error
