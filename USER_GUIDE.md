@@ -18,7 +18,7 @@ Existing scheduled and partially paid installments remain in Payments and on the
 
 ### Budgets, folders, duplication and the example
 
-Click **+ New Budget**, enter a title and save. New budgets start blank; the template picker is not enabled. Select a budget from the sidebar. Its title appears between Actuals mode and Export & Share.
+Click **+ New Budget**, enter a title and save. New budgets start blank; the template picker is not enabled. Select a budget from the sidebar. Its title appears between Show Actuals and Export & Share.
 
 The three dots beside a budget opens Rename, Duplicate, Move to Folder and Delete. Folders organize the sidebar; they are not disk directories. Duplicate creates a separate version and clears its locked Original Total. It copies existing estimates, invoices, payment/refund history and documents—it is not a fresh unpaid budget or an external backup. Document originals get independent storage keys so removing one copy cannot break the other. Vendors remain shared contact-book entries.
 
@@ -97,7 +97,7 @@ For a $0 line with no outstanding obligations or paid history, Mark $0 as paid r
 
 ### Actuals mode
 
-Select Actuals mode in the budget toolbar. Search for a line and enter its actual base cost. Blank means not entered; zero is a valid amount. Difference compares actual base against budgeted base. The summary compares only entered lines; fringes are not included. Actuals save independently and do not change payment status. Prior paid records remain in payment history; they are not silently copied into manual Actuals.
+Choose Show Actuals to reveal an Actual column in the budget. Open a sub-account to enter each line’s actual base cost; choose Hide Actuals to hide the column. A line’s Total is green below budget, yellow exactly on budget, and red over budget. Blank is neutral; zero is a valid actual. Account and sub-account Actuals show partial totals until every line is entered; their Total is colored only when all lines are entered. These comparisons exclude fringes and contingency. Actuals save independently and do not change payment status. Prior paid records remain in payment history; they are not silently copied into manual Actuals.
 
 ### Timeline, calendar and cash flow
 
