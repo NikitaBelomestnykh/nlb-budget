@@ -27,7 +27,8 @@ jobs:
           node --test --test-concurrency=1 \
             tests/payments-core.test.cjs tests/lifecycle-core.test.cjs \
             tests/simple-payment-core.test.cjs tests/manual-actuals-core.test.cjs \
-            tests/simple-actuals-ui.test.cjs tests/simple-payments-ui.test.cjs \
+            tests/simple-actuals-ui.test.cjs tests/actuals-summary-ui.test.cjs \
+            tests/simple-payments-ui.test.cjs \
             tests/simple-backup-ui.test.cjs tests/simple-guide.test.cjs \
             tests/simple-calendar-design.test.cjs tests/simple-navigation-zero.test.cjs \
             tests/calendar-daily-local.test.cjs tests/calendar-export-v115.test.cjs \
