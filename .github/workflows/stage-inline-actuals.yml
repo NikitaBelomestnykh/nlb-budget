@@ -1,0 +1,45 @@
+name: Stage inline Actuals work
+on:
+  push:
+    branches: [work/inline-actuals]
+    paths: [.github/workflows/stage-inline-actuals.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify and apply change
+        run: |
+          test "$(git rev-parse HEAD^)" = 4a0fa023880c153f7190548e1aeebd9242bcce84
+          echo '19828fc89b9373f2787acc04e60386bc4ffa1238b206421e331fa32f01af582f  release-patches/inline-actuals.patch' | sha256sum -c
+          git apply --check release-patches/inline-actuals.patch
+          git apply release-patches/inline-actuals.patch
+          rm release-patches/inline-actuals.patch
+      - name: Install test tools
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Test Actuals, payment history and backups
+        run: |
+          node --test --test-concurrency=1 \
+            tests/simple-actuals-ui.test.cjs tests/actuals-summary-ui.test.cjs \
+            tests/manual-actuals-core.test.cjs tests/simple-payment-core.test.cjs \
+            tests/simple-payments-ui.test.cjs tests/simple-backup-ui.test.cjs \
+            tests/payments-core.test.cjs tests/lifecycle-core.test.cjs \
+            tests/navigation.test.cjs tests/guide.test.cjs
+      - name: Save tested work on the work branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git add tests/actuals-summary-ui.test.cjs
+          git commit -m 'Stage inline Actuals work'
+          git push origin HEAD:work/inline-actuals
