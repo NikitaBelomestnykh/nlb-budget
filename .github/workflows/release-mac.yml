@@ -11,27 +11,29 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Validate payment ledger calculations
-        run: |
-          node tests/payments-core.test.cjs
-          node tests/lifecycle-core.test.cjs
-          node tests/guide.test.cjs
-          node tests/navigation.test.cjs
-          node tests/budget-pdf.test.cjs
       - name: Install dependencies and browser
         run: |
           npm install --no-audit --no-fund
           npm install --no-save --no-audit --no-fund playwright
           npx playwright install chromium
-      - name: Validate contact, calendar and backup workflows
+      - name: Test current financial, calendar, backup and browser workflows
         run: |
-          for f in tests/*.test.cjs; do node "$f"; done
+          node --test --test-concurrency=1 \
+            tests/payments-core.test.cjs tests/lifecycle-core.test.cjs \
+            tests/simple-payment-core.test.cjs tests/manual-actuals-core.test.cjs \
+            tests/simple-actuals-ui.test.cjs tests/simple-payments-ui.test.cjs \
+            tests/simple-backup-ui.test.cjs tests/simple-guide.test.cjs \
+            tests/simple-calendar-design.test.cjs tests/simple-navigation-zero.test.cjs \
+            tests/calendar-daily-local.test.cjs tests/calendar-export-v115.test.cjs \
+            tests/calendar-v115.test.cjs tests/timeline-calendar.test.cjs \
+            tests/budget-pdf.test.cjs tests/guide.test.cjs tests/navigation.test.cjs \
+            tests/zero-lifecycle-v122.test.cjs
       - name: Build and publish Apple Silicon Mac release
         run: npm run release:mac -- --arm64
         env:
