@@ -17,12 +17,12 @@ jobs:
           node-version: '20'
       - name: Verify and apply tested patch
         run: |
-          test "$(git rev-parse HEAD^)" = aca6bebff39b4e9ec656602b1433b4a6337adb5d
+          test "$(git rev-parse HEAD^)" = 4154097162856ec38a2017708025f61ef7f68c95
           base64 --decode release-patches/payment-v220.patch.b64 | gzip -d > /tmp/payment.patch
           echo 'e76008f2168955b5caaf2404904531a251b0504258a916ca73562edf7b9782eb  /tmp/payment.patch' | sha256sum -c
           git apply --check /tmp/payment.patch
           git apply /tmp/payment.patch
-          rm release-patches/payment-v220.patch.b64 .github/workflows/stage-payment-v220.yml
+          rm release-patches/payment-v220.patch.b64 release-patches/staging-guard.txt .github/workflows/stage-payment-v220.yml
       - name: Install test tools
         run: |
           npm install --no-audit --no-fund
@@ -45,6 +45,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -A
+          git add -u
+          git add tests/payment-ledger-actuals.test.cjs
           git commit -m 'Stage v2.2.0 payment update'
           git push origin HEAD:work/payment-ledger-actuals-v2-2
