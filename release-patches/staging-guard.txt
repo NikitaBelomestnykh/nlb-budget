@@ -1,1 +1,0 @@
-Guard: generated dependencies must not be committed.

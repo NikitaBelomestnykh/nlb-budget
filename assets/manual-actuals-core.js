@@ -37,5 +37,18 @@
     return { budgetCents, actualCents: actual, varianceCents: actual === null ? null : actual - budgetCents };
   }
 
-  return { parseCents, actualCents, withActual, compare };
+  // Budget is a forecast until the user says no further payments are expected.
+  // Paid amounts include only this line's allocated ledger records; corrections
+  // and refunds carry negative allocations and are included in the net.
+  function paymentActualCents(line, budgetCents, ledger) {
+    if (!Number.isSafeInteger(budgetCents)) throw new Error('Invalid budget amount.');
+    if (line.remainingPaymentExpected !== false) return budgetCents;
+    let cents = 0;
+    for (const entry of ledger || []) for (const allocation of entry.allocations || []) {
+      if (allocation.lineId === line.id) cents += Math.round(Number(allocation.base || 0) * 100) + Math.round(Number(allocation.fringe || 0) * 100);
+    }
+    return cents;
+  }
+
+  return { parseCents, actualCents, withActual, compare, paymentActualCents };
 });
