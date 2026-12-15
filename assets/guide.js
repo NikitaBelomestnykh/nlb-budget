@@ -3,7 +3,7 @@ window.NLBGuide = [
   {
     "group": "Quick start",
     "title": "Budget, schedule and compare",
-    "body": "<ol><li>Build your budget with accounts, sub-accounts and detail lines. Budgeted base is quantity × multiplier × rate; fringes are separate.</li><li>Open Setup → Payments, find a line, and choose Open line → Schedule payment. Enter a name, amount and due date. Repeat for separate payments. Dates do not send money or mark anything paid.</li><li>When money is actually paid, choose Mark paid, enter the amount and date, and confirm. Partial payments are supported. Shared historical payments are recorded for the whole installment and allocated across its lines.</li><li>Use Actuals mode on the budget toolbar to enter and compare each line’s actual base cost. This is separate from payment status.</li><li>Keep an external full workspace backup. The app does not send payments, reconcile bank accounts or process payroll.</li></ol>"
+    "body": "<ol><li>Build your budget with accounts, sub-accounts and detail lines. Budgeted base is quantity × multiplier × rate; fringes are separate.</li><li>Open Setup → Payments, find a line, and choose Open line → Record / Schedule Payment. For today or earlier choose Schedule or Schedule and mark as paid. Dates alone do not send money or mark anything paid.</li><li>When money is actually paid, choose Mark paid, enter the amount and date, and confirm. Partial payments are supported. Shared historical payments are recorded for the whole installment and allocated across its lines.</li><li>Use Actuals mode on the budget toolbar to compare payment-based Actuals to the budget.</li><li>Keep an external full workspace backup. The app does not send payments, reconcile bank accounts or process payroll.</li></ol>"
   },
   {
     "group": "Quick start",
@@ -63,12 +63,12 @@ window.NLBGuide = [
   {
     "group": "How-to guides",
     "title": "Schedule, edit and pay",
-    "body": "<p>In Payments open a line and select Schedule payment. Set an amount and due date; each installment is separate. Existing installments stay in place, so review them before scheduling another. An amount above the unscheduled balance requires explicitly confirming it is an additional cost. Existing partial and shared installments remain available. Choose Mark paid to record a full or partial payment; shared payments are allocated across all included lines. This records your confirmation, not an automatic bank transfer. Cancel unpaid preserves paid history; changing a milestone-based date converts it to a fixed date.</p><p>For a $0 line with no outstanding obligations or paid history, Mark $0 as paid records no money or recipient. Undo $0 paid reverses that status.</p>"
+    "body": "<p>In Payments open a line and select Record / Schedule Payment. For today or earlier choose Schedule or Schedule and mark as paid. Add multiple attachments to each payment from its row (up to 100 MB per file; storage capacity applies). Set an amount and due date; each installment is separate. Existing installments stay in place, so review them before scheduling another. An amount above the unscheduled balance requires explicitly confirming it is an additional cost. Existing partial and shared installments remain available. Choose Mark paid to record a full or partial payment; shared payments are allocated across all included lines. This records your confirmation, not an automatic bank transfer. Cancel unpaid preserves paid history; changing a milestone-based date converts it to a fixed date.</p><p>For a $0 line with no outstanding obligations or paid history, Mark $0 as paid records no money or recipient. Undo $0 paid reverses that status.</p>"
   },
   {
     "group": "How-to guides",
     "title": "Actuals mode",
-    "body": "<p>Choose Show Actuals to reveal an Actual column in the budget. Open a sub-account to enter each line’s actual base cost; choose Hide Actuals to hide the column. A line’s Total is green below budget, yellow exactly on budget, and red over budget. Blank is neutral; zero is a valid actual. Account and sub-account Actuals show partial totals until every line is entered; their Total is colored only when all lines are entered. These comparisons exclude fringes and contingency. Actuals save independently and do not change payment status. Prior paid records remain in payment history; they are not silently copied into manual Actuals.</p>"
+    "body": "<p>Choose Show Actuals to reveal the payment-based Actual column or Hide Actuals to hide it. On each line in Payments, Remaining amount is yet to be paid is checked by default: Actual is the budgeted amount including fringes, not cash already paid. Uncheck it when no more payments are expected: Actual becomes net paid ledger allocations, including fringes and refunds or reversals, but excluding scheduled and still-owed amounts. Manual Actuals from prior versions are no longer displayed. The Total is green below budget including fringes, yellow at budget and red above; contingency is excluded. The Total column itself shows base budget; fringes are listed separately. Toggling Actuals or the checkbox does not mark payments paid.</p>"
   },
   {
     "group": "How-to guides",
@@ -93,7 +93,7 @@ window.NLBGuide = [
   {
     "group": "FAQ & troubleshooting",
     "title": "Does an Actual mark a payment as paid?",
-    "body": "<p>No. Manual actual cost and payment status are independent. Mark paid requires its own explicit confirmation.</p>"
+    "body": "<p>No. Only paid amounts count when no further payment is expected. Toggling Actuals or the checkbox does not mark payments paid; confirming payment is explicit.</p>"
   },
   {
     "group": "FAQ & troubleshooting",
