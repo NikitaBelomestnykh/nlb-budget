@@ -8,10 +8,10 @@ permissions:
   contents: write
 concurrency:
   group: mac-release
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   release:
-    runs-on: macos-15-intel
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
