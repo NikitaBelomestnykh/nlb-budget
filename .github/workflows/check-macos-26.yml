@@ -1,0 +1,13 @@
+name: Check macOS 26 runner availability
+on:
+  push:
+    branches: [release/check-macos-26-runner]
+    paths: [.github/workflows/check-macos-26.yml]
+permissions:
+  contents: read
+jobs:
+  availability:
+    runs-on: macos-26
+    steps:
+      - name: Identify host
+        run: uname -a
