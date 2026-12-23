@@ -19,6 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          sleep 35 # Allow the superseded monitor to stop after the main-branch change.
           run=51418331697
           for attempt in 0 1 2 3 4 5; do
             echo "Monitoring Mac release run $run (attempt $((attempt+1))/6)."
@@ -48,7 +49,7 @@ jobs:
             gh api --method POST "repos/$REPO/actions/workflows/release-mac.yml/dispatches" -f ref=main >/dev/null
             next=''
             for poll in $(seq 1 30); do
-              next=$(gh api "repos/$REPO/actions/workflows/release-mac.yml/runs?branch=main&event=workflow_dispatch&per_page=20" --jq '[.workflow_runs[] | select(.head_sha == env.EXPECTED_HEAD)] | .[0].id // empty')
+              next=$(gh api "repos/$REPO/actions/workflows/release-mac.yml/runs?branch=main&event=workflow_dispatch&per_page=20" --jq "[.workflow_runs[] | select(.head_sha == \"$EXPECTED_HEAD\")] | .[0].id // empty")
               if [ -n "$next" ] && [ "$next" != "$run" ]; then break; fi
               sleep 10
             done
