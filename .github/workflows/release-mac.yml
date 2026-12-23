@@ -29,6 +29,7 @@ jobs:
             tests/simple-payment-core.test.cjs tests/manual-actuals-core.test.cjs \
             tests/payment-ledger-actuals.test.cjs tests/payment-edit-core.test.cjs \
             tests/payment-edit-ui.test.cjs tests/payment-attachment-delete-ui.test.cjs \
+            tests/production-report.test.cjs \
             tests/simple-actuals-ui.test.cjs tests/actuals-summary-ui.test.cjs \
             tests/simple-payments-ui.test.cjs \
             tests/simple-backup-ui.test.cjs tests/simple-guide.test.cjs \
