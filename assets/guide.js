@@ -63,12 +63,12 @@ window.NLBGuide = [
   {
     "group": "How-to guides",
     "title": "Schedule, edit and pay",
-    "body": "<p>In Payments open a line and select Record / Schedule Payment. For today or earlier choose Schedule or Schedule and mark as paid. Add multiple attachments to each payment from its row (up to 100 MB per file; storage capacity applies). Set an amount and due date; each installment is separate. Existing installments stay in place, so review them before scheduling another. An amount above the unscheduled balance requires explicitly confirming it is an additional cost. Existing partial and shared installments remain available. Choose Mark paid to record a full or partial payment; shared payments are allocated across all included lines. This records your confirmation, not an automatic bank transfer. Cancel unpaid preserves paid history; changing a milestone-based date converts it to a fixed date.</p><p>For a $0 line with no outstanding obligations or paid history, Mark $0 as paid records no money or recipient. Undo $0 paid reverses that status.</p>"
+    "body": "<p>In Payments open a line and select Record / Schedule Payment. For today or earlier choose Schedule or Schedule and mark as paid. Add multiple attachments when scheduling or from its row (up to 100 MB per file; storage capacity applies). Delete asks for confirmation; files used elsewhere remain there. Set an amount and due date; each installment is separate. Existing installments stay in place, so review them before scheduling another. An amount above the unscheduled balance requires explicitly confirming it is an additional cost. Existing partial and shared installments remain available. Choose Mark paid to record a full or partial payment; shared payments are allocated across all included lines. This records your confirmation, not an automatic bank transfer. Cancel unpaid preserves paid history. Edit scheduled and Edit paid change scheduled and recorded amounts separately; each requires a reason and preserves edit history. Changes to a shared payment affect all lines; changing an invoice-linked amount or date also updates the invoice. Changing a milestone date or formula amount converts it to a fixed value. Existing refunds and paid records are protected.</p><p>For a $0 line with no outstanding obligations or paid history, Mark $0 as paid records no money or recipient. Undo $0 paid reverses that status.</p>"
   },
   {
     "group": "How-to guides",
     "title": "Actuals mode",
-    "body": "<p>Choose Show Actuals to reveal the payment-based Actual column or Hide Actuals to hide it. On each line in Payments, Remaining amount is yet to be paid is checked by default: Actual is the budgeted amount including fringes, not cash already paid. Uncheck it when no more payments are expected: Actual becomes net paid ledger allocations, including fringes and refunds or reversals, but excluding scheduled and still-owed amounts. Manual Actuals from prior versions are no longer displayed. The Total is green below budget including fringes, yellow at budget and red above; contingency is excluded. The Total column itself shows base budget; fringes are listed separately. Toggling Actuals or the checkbox does not mark payments paid.</p>"
+    "body": "<p>Choose Show Actuals to reveal the payment-based Actual column or Hide Actuals to hide it. On each line in Payments, Remaining amount is yet to be paid is checked by default: Actual is the greater of budget including fringes or paid plus outstanding scheduled payments. Uncheck it when no more payments are expected: Actual is paid plus outstanding scheduled amounts, net of refunds and reversals. Partly paid schedules are counted only once. Actual may include money not yet paid. Manual Actuals from prior versions are no longer displayed. The Total is green below budget including fringes, yellow at budget and red above; contingency is excluded. The Total column itself shows base budget; fringes are listed separately. Toggling Actuals or the checkbox does not mark payments paid.</p>"
   },
   {
     "group": "How-to guides",
@@ -83,7 +83,7 @@ window.NLBGuide = [
   {
     "group": "FAQ & troubleshooting",
     "title": "What happened to vendors, crew, cast and files?",
-    "body": "<p>Their management screens are hidden for now, not deleted. Existing contacts, agreements and payment documents remain stored and included in the applicable full backups. New document or contact management is not available in this simplified view.</p>"
+    "body": "<p>Their management screens are hidden for now, not deleted. Existing contacts, agreements and payment documents remain stored and included in the applicable full backups. Payment attachments can be added and deleted in the payment view; full document and contact management is not available in this simplified view.</p>"
   },
   {
     "group": "FAQ & troubleshooting",
@@ -93,7 +93,7 @@ window.NLBGuide = [
   {
     "group": "FAQ & troubleshooting",
     "title": "Does an Actual mark a payment as paid?",
-    "body": "<p>No. Only paid amounts count when no further payment is expected. Toggling Actuals or the checkbox does not mark payments paid; confirming payment is explicit.</p>"
+    "body": "<p>No. Actual includes paid and outstanding scheduled amounts, but scheduled amounts are not automatically marked paid. Toggling Actuals or the checkbox does not mark payments paid; confirming payment is explicit.</p>"
   },
   {
     "group": "FAQ & troubleshooting",

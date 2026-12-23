@@ -37,17 +37,17 @@
     return { budgetCents, actualCents: actual, varianceCents: actual === null ? null : actual - budgetCents };
   }
 
-  // Budget is a forecast until the user says no further payments are expected.
-  // Paid amounts include only this line's allocated ledger records; corrections
-  // and refunds carry negative allocations and are included in the net.
-  function paymentActualCents(line, budgetCents, ledger) {
+  // Actual includes net paid plus outstanding scheduled allocations.
+  // When more payment is expected, budget is a floor. Refunds and reversals
+  // carry negative allocations; partially paid schedules must supply only the unpaid remainder.
+  function paymentActualCents(line, budgetCents, ledger, scheduledCents = 0) {
     if (!Number.isSafeInteger(budgetCents)) throw new Error('Invalid budget amount.');
-    if (line.remainingPaymentExpected !== false) return budgetCents;
-    let cents = 0;
+    if (!Number.isSafeInteger(scheduledCents)) throw new Error('Invalid scheduled amount.');
+    let cents = scheduledCents;
     for (const entry of ledger || []) for (const allocation of entry.allocations || []) {
       if (allocation.lineId === line.id) cents += Math.round(Number(allocation.base || 0) * 100) + Math.round(Number(allocation.fringe || 0) * 100);
     }
-    return cents;
+    return line.remainingPaymentExpected !== false ? Math.max(budgetCents,cents) : cents;
   }
 
   return { parseCents, actualCents, withActual, compare, paymentActualCents };

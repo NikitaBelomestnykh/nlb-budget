@@ -91,13 +91,13 @@ Setup opens Globals, Units, Fringes, Groups, Payments, Timeline & Calendar, Cash
 
 ### Schedule, edit and pay
 
-In Payments open a line and select Record / Schedule Payment. For today or earlier, choose Schedule or Schedule and mark as paid. Add multiple attachments to a payment from its row (up to 100 MB per file; storage capacity applies). Set an amount and due date; each installment is separate. Existing installments stay in place, so review them before scheduling another. An amount above the unscheduled balance requires explicitly confirming it is an additional cost. Existing partial and shared installments remain available. Choose Mark paid to record a full or partial payment; shared payments are allocated across all included lines. This records your confirmation, not an automatic bank transfer. Cancel unpaid preserves paid history; changing a milestone-based date converts it to a fixed date.
+In Payments open a line and select Record / Schedule Payment. For today or earlier, choose Schedule or Schedule and mark as paid. Add multiple attachments while scheduling or from the payment row (up to 100 MB per file; storage capacity applies). Delete removes an attachment after confirmation; a file used elsewhere remains there. Set an amount and due date; each installment is separate. Existing installments stay in place, so review them before scheduling another. An amount above the unscheduled balance requires explicitly confirming it is an additional cost. Existing partial and shared installments remain available. Choose Mark paid to record a full or partial payment; shared payments are allocated across all included lines. This records your confirmation, not an automatic bank transfer. Cancel unpaid preserves paid history. Edit scheduled changes the scheduled amount separately from Edit paid in payment history. Each edit requires a reason and keeps an edit history. Changing a shared payment affects all its lines; changing an invoice-linked amount or date also updates the invoice. Changing a milestone-based date or a formula-based amount converts it to a fixed value. A correction cannot invalidate existing refunds or paid amounts.
 
 For a $0 line with no outstanding obligations or paid history, Mark $0 as paid records no money or recipient. Undo $0 paid reverses that status.
 
 ### Actuals mode
 
-Choose Show Actuals to reveal the payment-based Actual column, or Hide Actuals to hide it. On each line in Payments, Remaining amount is yet to be paid is checked by default: Actual is then the budgeted amount including fringes, not cash already paid. Uncheck it when no more payments are expected: Actual becomes net paid ledger allocations, including fringes and refunds or reversals, but excluding scheduled and still-owed amounts. Manual Actuals from prior versions are no longer displayed. The Total is green below the budget including fringes, yellow at budget and red above it; contingency is excluded. The Total column itself shows base budget; fringes are listed separately. Toggling Actuals or the remaining-amount checkbox does not mark payments paid.
+Choose Show Actuals to reveal the payment-based Actual column, or Hide Actuals to hide it. On each line in Payments, Remaining amount is yet to be paid is checked by default: Actual is the greater of budget including fringes or paid plus outstanding scheduled payments. Uncheck it when no more payments are expected: Actual is paid plus outstanding scheduled amounts, net of refunds and reversals. Partly paid schedules are counted only once. Actual can therefore include money not yet paid. Manual Actuals from prior versions are no longer displayed. The Total is green below the budget including fringes, yellow at budget and red above it; contingency is excluded. The Total column itself shows base budget; fringes are listed separately. Toggling Actuals or the remaining-amount checkbox does not mark payments paid.
 
 ### Timeline, calendar and cash flow
 
@@ -111,7 +111,7 @@ Downloads offers payment reports and full budget or workspace backups. Payment r
 
 ### What happened to vendors, crew, cast and files?
 
-Their management screens are hidden for now, not deleted. Existing contacts, agreements and payment documents remain stored and included in the applicable full backups. New document or contact management is not available in this simplified view.
+Their management screens are hidden for now, not deleted. Existing contacts, agreements and payment documents remain stored and included in the applicable full backups. Payment attachments can be added and deleted in the payment view; full document and contact management is not available in this simplified view.
 
 ### Why does my amount exceed the unscheduled balance?
 
