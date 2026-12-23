@@ -26,9 +26,14 @@ function schedule(b,calc,id,values){
  let oldAlloc=existingAllocation(b,calc,p);
  if(!oldAlloc.length)throw Error('This payment has no valid budget line to edit.');const oldTotal=PC.sum(oldAlloc,a=>a.base+a.fringe),invoice=p.invoiceId?(cf.invoices||[]).find(i=>i.id===p.invoiceId):null;if(p.invoiceId&&!invoice)throw Error('The linked invoice is missing.');
  let next={...p,label};if(due!==oldDue){next.dateMode='fixed';next.due=due;if(next.journeySimple){if(next.journeyStatus==='confirmed')next.confirmedDue=due;else next.expectedDue=due;}}
- if(Math.abs(total-oldTotal)>.009){const alloc=distribute(total,oldAlloc,settled);next={...next,mode:'fixed',total,allocations:alloc};delete next.percent;next.additionalCostConfirmed=true;}
+ if(Math.abs(total-oldTotal)>.009){
+  let alloc;const breakdown=invoice?PC.sum(Object.values(invoice.fringeBreakdown||{}),n=>Number(n)||0):0;
+  if(breakdown>.009){const originalFringe=PC.sum(oldAlloc,a=>a.fringe);if(Math.abs(originalFringe-breakdown)>.009)throw Error('The invoice fringe breakdown needs review before changing this amount.');if(oldAlloc.some(a=>settled(a.lineId,'fringe')>a.fringe+.009))throw Error('Recorded fringe payments exceed the invoice allocation.');const baseTotal=PC.money(total-originalFringe);if(baseTotal<0)throw Error('The amount cannot be below the invoice fringe breakdown.');const hasBase=oldAlloc.some(a=>a.base>0),weights=oldAlloc.map(a=>({lineId:a.lineId,base:hasBase?a.base:1,fringe:0})),baseParts=distribute(baseTotal,weights,(id,k)=>k==='base'?settled(id,k):0);alloc=oldAlloc.map((a,i)=>({lineId:a.lineId,base:baseParts[i].base,fringe:a.fringe}));}
+  else alloc=distribute(total,oldAlloc,settled);
+  next={...next,mode:'fixed',total,allocations:alloc};delete next.percent;next.additionalCostConfirmed=true;
+ }
  if(next.mode==='fixed'&&(!next.allocations.length||next.allocations.some(a=>!PC.lines(b).some(r=>r.line.id===a.lineId)||a.base<0||a.fringe<0)||Math.abs(PC.sum(next.allocations,a=>a.base+a.fringe)-next.total)>.009))throw Error('Invalid payment allocations.');
- if(invoice){invoice.total=next.total;invoice.allocations=clone(next.allocations);if(due!==oldDue)invoice.due=due;}
+ if(invoice){invoice.total=next.total;invoice.allocations=clone(next.allocations);invoice.base=PC.sum(next.allocations,a=>a.base);invoice.fringe=PC.sum(next.allocations,a=>a.fringe);if(due!==oldDue)invoice.due=due;}
  const prior=Array.isArray(p.editHistory)?p.editHistory:[];delete before.editHistory;const after=clone(next);delete after.editHistory;next.editHistory=[...prior,{at:new Date().toISOString(),reason:why,oldAmount:oldTotal,newAmount:total,oldDate:oldDue,newDate:due,before,after}];Object.assign(p,next);return p;
 }
 function paid(b,id,values){
