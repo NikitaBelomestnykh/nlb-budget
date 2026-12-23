@@ -43,7 +43,7 @@ jobs:
             done
             if [ "$conclusion" = success ]; then echo 'Mac release completed successfully.'; exit 0; fi
             assigned=$(gh api "repos/$REPO/actions/runs/$run/jobs" --jq '[.jobs[] | select((.runner_name // "") != "" or (.steps|length)>0)] | length')
-            if [ "$conclusion" != cancelled ] || [ "$assigned" != 0 ]; then echo "Release stopped with $conclusion after a runner was assigned or a step ran; manual investigation required."; exit 1; fi
+            if { [ "$conclusion" != cancelled ] && [ "$conclusion" != failure ]; } || [ "$assigned" != 0 ]; then echo "Release stopped with $conclusion after a runner was assigned or a step ran; manual investigation required."; exit 1; fi
             if [ "$attempt" = 5 ]; then echo 'No Mac runner after six attempts.'; exit 1; fi
             sleep $((60*(attempt+1)))
             gh api --method POST "repos/$REPO/actions/workflows/release-mac.yml/dispatches" -f ref=main >/dev/null
