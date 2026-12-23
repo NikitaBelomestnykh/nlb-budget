@@ -78,7 +78,7 @@ window.NLBGuide = [
   {
     "group": "How-to guides",
     "title": "Downloads and backups",
-    "body": "<p>Downloads offers payment reports and full budget or workspace backups. Payment reports can include previously saved contact information. A budget backup includes its payment history, documents and referenced contacts. A workspace backup additionally includes all budgets, folders, and unassigned contacts and agreements. Both can contain sensitive data. Test restoration on a separate copy. Calendar PDF, CSV and .ics downloads are in Timeline &amp; Calendar. A calendar file is a snapshot, not live sync.</p>"
+    "body": "<p>Downloads offers payment reports and full budget or workspace backups. The Production report PDF covers the whole current budget, payment history, saved documents and referenced contact agreements, including sensitive and archived material. PDF, PNG, JPEG and text are rendered when possible; other files are listed and embedded as originals. Missing, unreadable or unrenderable files are identified. A compatible PDF viewer may be needed to open embedded files. Review before sharing; the PDF is not a restorable backup. Payment reports can include previously saved contact information. A budget backup includes its payment history, documents and referenced contacts. A workspace backup additionally includes all budgets, folders, and unassigned contacts and agreements. Both can contain sensitive data. Test restoration on a separate copy. Calendar PDF, CSV and .ics downloads are in Timeline &amp; Calendar. A calendar file is a snapshot, not live sync.</p>"
   },
   {
     "group": "FAQ & troubleshooting",
