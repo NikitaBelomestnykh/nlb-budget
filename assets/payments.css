@@ -174,3 +174,9 @@ input[type="checkbox"]:disabled{opacity:.5;cursor:not-allowed}
 /* A single, clear focus ring rather than stacked outlines on payment inputs. */
 .pm-editor input:not([type="checkbox"]):focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-color:var(--border)}
 .simple-payment-docs{margin-top:8px;display:grid;gap:5px;font-size:12px}.simple-payment-docs span{overflow-wrap:anywhere}.simple-payment-docs button{min-height:28px;margin:0 4px 0 0;padding:3px 7px}.simple-payment-docs small{color:var(--text-2)}.simple-payment-upload{display:inline-flex;align-items:center;gap:8px;cursor:pointer}.simple-payment-upload input{max-width:220px;font-size:12px}
+/* Keep dates, amounts and status legible without breaking inside cells. */
+.simple-payments-table{table-layout:fixed;min-width:960px;width:100%}
+.simple-payments-table th:nth-child(1),.simple-payments-table td:nth-child(1){width:110px;white-space:nowrap}
+.simple-payments-table th:nth-child(3),.simple-payments-table td:nth-child(3),.simple-payments-table th:nth-child(4),.simple-payments-table td:nth-child(4){width:115px;white-space:nowrap;text-align:right}
+.simple-payments-table th:nth-child(5),.simple-payments-table td:nth-child(5){width:100px;white-space:nowrap}
+.simple-payments-table th:nth-child(6),.simple-payments-table td:nth-child(6){width:220px}
