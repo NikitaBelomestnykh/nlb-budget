@@ -567,7 +567,9 @@
   .pdf-top-table th,.pdf-top-table td {padding-top:2px;padding-bottom:2px;}
   .pdf-note {color:#555;font-style:italic;font-size:max(12px,.95em);}
   .pdf-continued {font-size:12px;color:#555;margin:0 0 8px;overflow-wrap:anywhere;}
+  .pdf-tag-color {display:inline-block;width:5px;height:12px;vertical-align:middle;margin-right:2px;print-color-adjust:exact;-webkit-print-color-adjust:exact;}
   .pdf-bw,.pdf-bw * {color:#000 !important;}
+  .pdf-bw .pdf-tag-color {background:#777 !important;}
   .pdf-page-footer {position:absolute;left:0;right:0;bottom:0;border-top:1px solid #aaa;padding-top:7px;font-size:12px;color:#555;display:flex;align-items:flex-end;gap:12px;line-height:1.2;}
   .pdf-footer-company {flex:1;min-width:0;overflow-wrap:anywhere;}
   .pdf-footer-stamp {flex:1;text-align:center;min-width:0;}
@@ -655,6 +657,13 @@
   .export-subsection h4 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--text-2); }
   .export-inline-options { display: flex; flex-wrap: nowrap; gap: 16px; align-items: center; }
   .export-inline-options label { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .export-layout-icon { width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none; }
+  .export-color-icon { width:18px;height:18px;display:inline-block;border:1px solid var(--border);border-radius:50%;flex:none; }
+  .export-color-rainbow { background:conic-gradient(#e0575b,#e0c33c,#5aa25a,#3c8de0,#c25ce0,#e0575b); }
+  .export-color-bw { background:linear-gradient(135deg,#fff 50%,#222 50%); }
+  .export-aa {font-weight:700;line-height:1;min-width:25px;text-align:center;}
+  .export-aa-small {font-size:13px}.export-aa-medium {font-size:18px}.export-aa-large {font-size:24px}
+  .export-font-options {gap:20px;min-height:28px}
   .export-text-row { margin-bottom: 10px; }
   .export-text-row label { display: block; font-size: 12px; color: var(--muted, var(--text-2)); margin-bottom: 4px; }
   .export-text-row input[type="text"], .export-text-row input[type="date"] { width: 100%; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-family: inherit; background: var(--surface-2); color: var(--text); }
@@ -918,7 +927,7 @@
   "use strict";
 
   var STORE_KEY = "no-longer-budget-v9";
-  var APP_VERSION = "2.4.0"; // Semantic version: +0.0.1 bug fixes, +0.1.0 new features, +1.0.0 major releases. Bump with each change and log it in the Build Log.
+  var APP_VERSION = "2.5.0"; // Semantic version: +0.0.1 bug fixes, +0.1.0 new features, +1.0.0 major releases. Bump with each change and log it in the Build Log.
   var GROUPS = [
     { value: "ATL", label: "ATL" },
     { value: "BT", label: "BTL" },
@@ -3525,7 +3534,7 @@
   }
 
   var EXPORT_DEFAULTS = {
-    sections: { topsheet: true, accountDetail: true, subaccountLines: true, notes: false, fringes: true, globals: false, units: false, groups: true, contingency: true, lockVariance: true },
+    sections: { topsheet: true, accountDetail: true, subaccountLines: true, actuals: false, notes: false, fringes: true, globals: false, units: false, groups: true, contingency: true, lockVariance: true },
     detailLevel: 'full',
     orientation: 'portrait',
     color: 'color',
@@ -3606,6 +3615,8 @@
       exportSectionCheckbox('topsheet', 'Top Sheet summary', es) +
       exportSectionCheckbox('accountDetail', 'Account & sub-account breakdown', es) +
       exportSectionCheckbox('subaccountLines', 'Individual detail lines', es) +
+      exportSectionCheckbox('actuals', 'Actuals column', es) +
+      '<p class="hint">Actuals include paid and scheduled payments and fringes, exclude contingency, and use a budget floor while more payments are expected. Colors are available in PDF and Excel, not CSV; black-and-white PDF omits colors.</p>' +
       exportSectionCheckbox('notes', 'Line notes', es) +
       exportSectionCheckbox('fringes', 'Fringes breakdown', es) +
       exportSectionCheckbox('contingency', 'Contingency line', es) +
@@ -3620,17 +3631,17 @@
       '</div>' +
       '<div class="export-section"><h3>PDF layout</h3>' +
       '<div class="export-subsection"><h4>Orientation</h4><div class="export-inline-options">' +
-      '<label><input type="radio" name="exp-orient" class="export-radio" data-group="orientation" value="portrait"' + (es.orientation === 'portrait' ? ' checked' : '') + '>Portrait</label>' +
-      '<label><input type="radio" name="exp-orient" class="export-radio" data-group="orientation" value="landscape"' + (es.orientation === 'landscape' ? ' checked' : '') + '>Landscape</label>' +
+      '<label><input type="radio" name="exp-orient" class="export-radio" data-group="orientation" value="portrait"' + (es.orientation === 'portrait' ? ' checked' : '') + '><svg class="export-layout-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/></svg>Portrait</label>' +
+      '<label><input type="radio" name="exp-orient" class="export-radio" data-group="orientation" value="landscape"' + (es.orientation === 'landscape' ? ' checked' : '') + '><svg class="export-layout-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="1.5"/></svg>Landscape</label>' +
       '</div></div>' +
       '<div class="export-subsection"><h4>Color</h4><div class="export-inline-options">' +
-      '<label><input type="radio" name="exp-color" class="export-radio" data-group="color" value="color"' + (es.color === 'color' ? ' checked' : '') + '>Color</label>' +
-      '<label><input type="radio" name="exp-color" class="export-radio" data-group="color" value="bw"' + (es.color === 'bw' ? ' checked' : '') + '>Black &amp; white</label>' +
+      '<label><input type="radio" name="exp-color" class="export-radio" data-group="color" value="color"' + (es.color === 'color' ? ' checked' : '') + '><span class="export-color-icon export-color-rainbow" aria-hidden="true"></span>Color</label>' +
+      '<label><input type="radio" name="exp-color" class="export-radio" data-group="color" value="bw"' + (es.color === 'bw' ? ' checked' : '') + '><span class="export-color-icon export-color-bw" aria-hidden="true"></span>Black &amp; white</label>' +
       '</div></div>' +
-      '<div class="export-subsection"><h4>Text size</h4><div class="export-inline-options">' +
-      '<label><input type="radio" name="exp-font" class="export-radio" data-group="fontSize" value="small"' + (es.fontSize === 'small' ? ' checked' : '') + '>Small</label>' +
-      '<label><input type="radio" name="exp-font" class="export-radio" data-group="fontSize" value="normal"' + (es.fontSize === 'normal' ? ' checked' : '') + '>Medium</label>' +
-      '<label><input type="radio" name="exp-font" class="export-radio" data-group="fontSize" value="large"' + (es.fontSize === 'large' ? ' checked' : '') + '>Large</label>' +
+      '<div class="export-subsection"><h4>Text size</h4><div class="export-inline-options export-font-options">' +
+      '<label><input type="radio" name="exp-font" aria-label="Small text" class="export-radio" data-group="fontSize" value="small"' + (es.fontSize === 'small' ? ' checked' : '') + '><span class="export-aa export-aa-small" aria-hidden="true">Aa</span></label>' +
+      '<label><input type="radio" name="exp-font" aria-label="Medium text" class="export-radio" data-group="fontSize" value="normal"' + (es.fontSize === 'normal' ? ' checked' : '') + '><span class="export-aa export-aa-medium" aria-hidden="true">Aa</span></label>' +
+      '<label><input type="radio" name="exp-font" aria-label="Large text" class="export-radio" data-group="fontSize" value="large"' + (es.fontSize === 'large' ? ' checked' : '') + '><span class="export-aa export-aa-large" aria-hidden="true">Aa</span></label>' +
       '</div></div>' +
       '<div class="export-row"><label><input type="checkbox" class="export-flag-cb" data-key="pageNumbers"' + (es.pageNumbers ? ' checked' : '') + '>Page numbers</label></div>' +
       '<div class="export-row"><label><input type="checkbox" class="export-flag-cb" data-key="titlePage"' + (es.titlePage ? ' checked' : '') + '>Title page</label></div>' +
@@ -3756,34 +3767,44 @@
     return safeFileName(b.title) + ' ' + timestampFileSuffix();
   }
 
+  function withExportActualCache(fn){var previous=manualActualCache;manualActualCache={};try{return fn();}finally{manualActualCache=previous;}}
+  function exportSummary(lines,es){return es.sections.actuals ? manualActualSummary(lines) : null;}
+  function exportGroupTags(b,line){return (line.groupIds||[]).map(function(id){return (b.groups||[]).find(function(g){return g.id===id;});}).filter(function(g){return g && /^#[0-9a-f]{6}$/i.test(g.color||'');});}
+  function exportActualText(m){return m&&m.count ? fmtNum(m.actual/100) : '';}
+  function exportPdfActualCell(m){return '<td class="pdf-r">'+(m&&m.count?fmt(m.actual/100):'—')+'</td>';}
+  function exportStatusClass(m){return m&&m.count?manualActualClass(m):'';}
+  function exportTagHTML(b,line){return exportGroupTags(b,line).map(function(g){return '<span class="pdf-tag-color" style="background:'+esc(g.color)+'" aria-label="'+esc(g.name)+'"></span>';}).join('');}
   function buildExportRows(b, es) {
     var rows = [];
     rows.push(['Section', 'Group', 'Account #', 'Account Name', 'Sub #', 'Sub Name', 'Description', 'Qty', 'Unit', 'X', 'Rate', 'Amount', 'Notes', 'Fringes']);
+    var withActual=!!es.sections.actuals;
+    function add(row,lines,tags){if(withActual){var m=lines?exportSummary(lines,es):null;row.push(exportActualText(m));row.actualClass=exportStatusClass(m);}if(tags)row.groupTags=tags;rows.push(row);}
     var full = es.detailLevel === 'full' && es.sections.subaccountLines;
+    if(withActual)rows[0].push('Actual');
     GROUPS.forEach(function (g) {
       var accts = b.accounts.filter(function (a) { return a.group === g.value; });
       if (!accts.length) return;
       accts.forEach(function (a) {
-        rows.push(['Account', g.label, a.num, a.name, '', '', '', '', '', '', '', fmtNum(accountSubtotal(a)), '', '']);
+        add(['Account', g.label, a.num, a.name, '', '', '', '', '', '', '', fmtNum(accountSubtotal(a)), '', ''],manualLinesForAccount(a));
         if (!es.sections.accountDetail) return;
         a.subAccounts.forEach(function (s) {
-          rows.push(['Sub-account', g.label, a.num, a.name, s.num, s.name, '', '', '', '', '', fmtNum(subAccountTotal(s)), '', '']);
+          add(['Sub-account', g.label, a.num, a.name, s.num, s.name, '', '', '', '', '', fmtNum(subAccountTotal(s)), '', ''],s.lines||[]);
           if (!full) return;
           s.lines.forEach(function (l) {
             if (l.kind === 'subtotal') {
-              rows.push(['Subtotal', g.label, a.num, a.name, s.num, s.name, 'Subtotal', '', '', '', '', '', '', '']);
+              add(['Subtotal', g.label, a.num, a.name, s.num, s.name, 'Subtotal', '', '', '', '', '', '', ''],null);
               return;
             }
             var fringeNames = es.sections.fringes ? (l.fringeIds || []).map(function (fid) { var f = findFringe(fid); return f ? f.name : null; }).filter(Boolean).join('; ') : '';
-            rows.push(['Line', g.label, a.num, a.name, s.num, s.name, l.description || '', l.qty || '', unitDisplayValue(l) || '', l.x || '', l.rate || '', fmtNum(lineAmount(l)), es.sections.notes ? (l.notes || '') : '', fringeNames]);
+            add(['Line', g.label, a.num, a.name, s.num, s.name, l.description || '', l.qty || '', unitDisplayValue(l) || '', l.x || '', l.rate || '', fmtNum(lineAmount(l)), es.sections.notes ? (l.notes || '') : '', fringeNames],[l],exportGroupTags(b,l));
           });
         });
       });
-      rows.push(['Group Total', g.label, '', '', '', '', '', '', '', '', '', fmtNum(groupTotal(g.value)), '', '']);
+      add(['Group Total', g.label, '', '', '', '', '', '', '', '', '', fmtNum(groupTotal(g.value)), '', ''],accts.flatMap(manualLinesForAccount));
     });
     if (es.sections.fringes) rows.push(['Total Fringes', '', '', '', '', '', '', '', '', '', '', fmtNum(totalFringes()), '', '']);
     if (es.sections.contingency) rows.push(['Contingency (' + (b.contingencyPercent || 0) + '%)', '', '', '', '', '', '', '', '', '', '', fmtNum(contingencyAmount()), '', '']);
-    rows.push(['Grand Total', '', '', '', '', '', '', '', '', '', '', fmtNum(grandTotal()), '', '']);
+    add(['Grand Total', '', '', '', '', '', '', '', '', '', '', fmtNum(grandTotal()), '', ''],b.accounts.flatMap(manualLinesForAccount));
     if (es.sections.lockVariance && b.locked) {
       rows.push(['Original Total', '', '', '', '', '', '', '', '', '', '', fmtNum(b.originalTotal || 0), '', '']);
       rows.push(['Variance', '', '', '', '', '', '', '', '', '', '', fmtNum(grandTotal() - (b.originalTotal || 0)), '', '']);
@@ -3803,6 +3824,7 @@
       rows.push(['Unit', 'Name', 'Plural', '', '', '', '', '', '', '', '', '', '', '']);
       b.units.forEach(function (u) { rows.push(['Unit', u.name, u.plural, '', '', '', '', '', '', '', '', '', '', '']); });
     }
+    if(withActual)rows.forEach(function(r){while(r.length<15)r.push('');});
     return rows;
   }
 
@@ -3814,7 +3836,7 @@
     var b = active();
     if (!b) return;
     var es = ensureExportSettings(b);
-    var rows = buildExportRows(b, es);
+    var rows = withExportActualCache(function(){return buildExportRows(b, es);});
     var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
     downloadBlob(buildExportFileName(b) + '.csv', 'text/csv;charset=utf-8;', csv);
   }
@@ -3823,11 +3845,12 @@
     var b = active();
     if (!b) return;
     var es = ensureExportSettings(b);
-    var rows = buildExportRows(b, es);
+    var rows = withExportActualCache(function(){return buildExportRows(b, es);});
     var html = '<html><head><meta charset="UTF-8"></head><body><table border="1">' +
       rows.map(function (r, i) {
         var tag = i === 0 ? 'th' : 'td';
-        return '<tr>' + r.map(function (c) { return '<' + tag + '>' + esc(c) + '</' + tag + '>'; }).join('') + '</tr>';
+        var palette={'manual-actual-under':'#4ab876','manual-actual-equal':'#f4b63f','manual-actual-over':'#f16b68'};
+        return '<tr>' + r.map(function (c,j) {var style=j===11&&palette[r.actualClass]?' style="color:'+palette[r.actualClass]+';font-weight:bold"':'';var tags=j===6?(r.groupTags||[]).map(function(g){return '<span style="color:'+esc(g.color)+'">■</span> ';}).join(''):'';return '<' + tag + style + '>' + tags + esc(c) + '</' + tag + '>'; }).join('') + '</tr>';
       }).join('') + '</table></body></html>';
     downloadBlob(buildExportFileName(b) + '.xls', 'application/vnd.ms-excel', html);
   }
@@ -3841,23 +3864,26 @@
   function pdfDisplayDate(value) {var d=new Date(String(value||'')+'T12:00:00');return value&&!isNaN(d)?d.toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}):'—';}
   function pdfProjectMeta(b,es) {return '<div class="pdf-top-meta"><div class="pdf-meta-col">'+(es.includeDate?'<div>Budget date: '+esc(new Date().toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}))+'</div>':'')+'<div>Principal start: '+esc(pdfDisplayDate(es.principalStart||b.cashflow?.phases?.prodStart))+'</div><div>Shoot location: '+esc(es.shootLocation||'—')+'</div></div><div class="pdf-meta-col right"><div>Budget producer: '+esc(es.preparedBy||'—')+'</div><div>Cast agreement: '+esc(es.castAgreement||'—')+'</div><div>Crew agreement: '+esc(es.crewAgreement||'—')+'</div></div></div>';}
   function buildPdfSections(b,es) {
-    var full=es.detailLevel==='full'&&es.sections.subaccountLines,sections=[];
+    var full=es.detailLevel==='full'&&es.sections.subaccountLines,withActual=!!es.sections.actuals,sections=[];
     if(es.titlePage)sections.push({raw:'<div class="pdf-titlepage"><div class="pdf-title-company">'+esc(es.companyName||'')+'</div><div class="pdf-title-name">'+esc(b.title)+'</div><div class="pdf-title-sub">Production Budget</div>'+pdfProjectMeta(b,es)+'</div>',forceBreak:true,forceBreakAfter:true});
-    function topRow(num,label,value,cls){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+esc(num)+'</td><td>'+esc(label)+'</td><td class="pdf-r">'+fmt(value)+'</td></tr>';}
-    if(es.sections.topsheet){var rows=[],names={ATL:'Above-the-Line',BT:'Below-the-Line Production',BTLPost:'Below-the-Line Post',OTHER:'Other'};GROUPS.forEach(function(g){var aa=b.accounts.filter(function(a){return a.group===g.value;});if(!aa.length)return;aa.forEach(function(a){rows.push(topRow(a.num,a.name,accountSubtotal(a)));});rows.push(topRow('','Total '+(names[g.value]||g.label),groupTotal(g.value),'pdf-subtotal-row'));});
-      rows.push(topRow('','Total Above-the-Line',groupTotal('ATL'),'pdf-summary-row'));
-      rows.push(topRow('','Total Below-the-Line & Other',baseTotal()-groupTotal('ATL'),'pdf-summary-row'));
+    function totalCell(value,m){var status=withActual&&m?exportStatusClass(m):'';return '<td class="pdf-r'+(status?' '+status:'')+'">'+fmt(value)+'</td>'+(withActual?exportPdfActualCell(m):'');}
+    function topRow(num,label,value,cls,m){return '<tr'+(cls?' class="'+cls+'"':'')+'><td>'+esc(num)+'</td><td>'+esc(label)+'</td>'+totalCell(value,m)+'</tr>';}
+    var allLines=withActual?b.accounts.flatMap(manualLinesForAccount):[],allActual=withActual?exportSummary(allLines,es):null;
+    var actualNote=withActual?' Actuals include paid and scheduled payments and fringes, exclude contingency, and use a budget floor while more payments are expected. Rows without a matching Actual are marked —. Green = under, yellow = equal, red = over the fringe-inclusive budget, excluding contingency.':'';
+    if(es.sections.topsheet){var rows=[],names={ATL:'Above-the-Line',BT:'Below-the-Line Production',BTLPost:'Below-the-Line Post',OTHER:'Other'};GROUPS.forEach(function(g){var aa=b.accounts.filter(function(a){return a.group===g.value;});if(!aa.length)return;aa.forEach(function(a){rows.push(topRow(a.num,a.name,accountSubtotal(a),'',withActual?exportSummary(manualLinesForAccount(a),es):null));});rows.push(topRow('','Total '+(names[g.value]||g.label),groupTotal(g.value),'pdf-subtotal-row',withActual?exportSummary(aa.flatMap(manualLinesForAccount),es):null));});
+      rows.push(topRow('','Total Above-the-Line',groupTotal('ATL'),'pdf-summary-row',withActual?exportSummary(b.accounts.filter(a=>a.group==='ATL').flatMap(manualLinesForAccount),es):null));
+      rows.push(topRow('','Total Below-the-Line & Other',baseTotal()-groupTotal('ATL'),'pdf-summary-row',withActual?exportSummary(b.accounts.filter(a=>a.group!=='ATL').flatMap(manualLinesForAccount),es):null));
       rows.push(topRow('','Total Base Budget',baseTotal(),'pdf-summary-row'));
       if(es.sections.fringes)rows.push(topRow('','Total Fringes',totalFringes(),'pdf-summary-row'));
-      rows.push(topRow('','Budget Before Contingency',baseTotal()+totalFringes(),'pdf-summary-row'));
+      rows.push(topRow('','Budget Before Contingency',baseTotal()+totalFringes(),'pdf-summary-row',allActual));
       if(es.sections.contingency)rows.push(topRow('','Contingency ('+(b.contingencyPercent||0)+'%)',contingencyAmount(),'pdf-summary-row'));
-      rows.push(topRow('','Grand Total',grandTotal(),'pdf-grand-row'));
+      rows.push(topRow('','Grand Total',grandTotal(),'pdf-grand-row',allActual));
       if(es.sections.lockVariance&&b.locked){rows.push(topRow('','Original Total',b.originalTotal||0,'pdf-subtotal-row'));rows.push(topRow('','Variance',grandTotal()-(b.originalTotal||0),'pdf-subtotal-row'));}
-      sections.push({forceBreak:true,forceBreakAfter:true,title:pdfProjectMeta(b,es)+'<p class="pdf-scope-note">Top Sheet · '+esc(b.currency||'USD')+' · Account amounts exclude fringes, shown separately in the budget totals.</p>',table:{className:'pdf-top-table',widths:[15,63,22],headHtml:'<tr><th>Account</th><th>Description</th><th class="pdf-r">Total</th></tr>',rows:rows}});
+      sections.push({forceBreak:true,forceBreakAfter:true,title:pdfProjectMeta(b,es)+'<p class="pdf-scope-note">Top Sheet · '+esc(b.currency||'USD')+' · Account budget amounts exclude fringes, shown separately in the budget totals.'+actualNote+'</p>',table:{className:'pdf-top-table',widths:withActual?[13,49,19,19]:[15,63,22],headHtml:'<tr><th>Account</th><th>Description</th><th class="pdf-r">Total</th>'+(withActual?'<th class="pdf-r">Actual</th>':'')+'</tr>',rows:rows}});
     }
-    if(es.sections.accountDetail){var groups=[],n=full?7:3;function totalRow(label,value,cls){return '<tr class="'+(cls||'pdf-subtotal-row')+'"><td colspan="'+(n-1)+'">'+esc(label)+'</td><td class="pdf-r">'+fmt(value)+'</td></tr>';}
-      GROUPS.forEach(function(g){b.accounts.filter(function(a){return a.group===g.value;}).forEach(function(a){var rows=['<tr class="pdf-account-row"><td colspan="'+n+'">'+esc(a.num+' — '+a.name)+'</td></tr>'];a.subAccounts.forEach(function(sub){if(!full){rows.push('<tr><td>'+esc(sub.num)+'</td><td>'+esc(sub.name)+'</td><td class="pdf-r">'+fmt(subAccountTotal(sub))+'</td></tr>');return;}rows.push('<tr class="pdf-group-row"><td>'+esc(sub.num)+'</td><td colspan="6">'+esc(sub.name)+'</td></tr>');var segment=0;sub.lines.forEach(function(l){if(l.kind==='subtotal'){rows.push(totalRow('Subtotal',segment));segment=0;return;}segment+=lineAmount(l);var notes=es.sections.notes&&l.notes?'<br><span class="pdf-note">'+esc(l.notes)+'</span>':'';var fr=es.sections.fringes?(l.fringeIds||[]).map(function(id){var f=findFringe(id);return f?f.name:null;}).filter(Boolean):[];if(fr.length)notes+='<br><span class="pdf-note">Fringes: '+esc(fr.join(', '))+'</span>';rows.push('<tr><td></td><td>'+esc(l.description||'')+notes+'</td><td class="pdf-r">'+esc(l.qty??'')+'</td><td>'+esc(unitDisplayValue(l)||'')+'</td><td class="pdf-r">'+esc(l.x??'')+'</td><td class="pdf-r">'+fmt(l.rate||0)+'</td><td class="pdf-r">'+fmt(lineAmount(l))+'</td></tr>');});rows.push(totalRow(sub.name+' — Base Total',subAccountTotal(sub)));});rows.push(totalRow(a.num+' — Account Base Total',accountSubtotal(a)));if(es.sections.fringes){rows.push(totalRow(a.num+' — Fringes',fringeAmountForAccount(a)));rows.push(totalRow(a.num+' — Total Including Fringes',accountSubtotal(a)+fringeAmountForAccount(a),'pdf-grand-row'));}groups.push(rows);});});
-      sections.push({forceBreak:true,forceBreakAfter:true,title:'<h2 class="pdf-h2">Account Details · '+esc(b.currency||'USD')+' · Budgeted amounts</h2>',groupedTable:{widths:full?[11,36,6.5,10,4.5,14.5,17.5]:[15,63,22],headHtml:full?'<tr><th>Account</th><th>Description</th><th class="pdf-r">Qty</th><th>Unit</th><th class="pdf-r">X</th><th class="pdf-r">Rate</th><th class="pdf-r">Total</th></tr>':'<tr><th>Account</th><th>Description</th><th class="pdf-r">Total</th></tr>',groups:groups}});
+    if(es.sections.accountDetail){var groups=[],n=(full?7:3)+(withActual?1:0);function totalRow(label,value,cls,m){return '<tr class="'+(cls||'pdf-subtotal-row')+'"><td colspan="'+(n-(withActual?2:1))+'">'+esc(label)+'</td>'+totalCell(value,m)+'</tr>';}
+      GROUPS.forEach(function(g){b.accounts.filter(function(a){return a.group===g.value;}).forEach(function(a){var rows=['<tr class="pdf-account-row"><td colspan="'+n+'">'+esc(a.num+' — '+a.name)+'</td></tr>'];a.subAccounts.forEach(function(sub){if(!full){rows.push('<tr><td>'+esc(sub.num)+'</td><td>'+esc(sub.name)+'</td>'+totalCell(subAccountTotal(sub),withActual?exportSummary(sub.lines||[],es):null)+'</tr>');return;}rows.push('<tr class="pdf-group-row"><td>'+esc(sub.num)+'</td><td colspan="'+(n-1)+'">'+esc(sub.name)+'</td></tr>');var segment=0;sub.lines.forEach(function(l){if(l.kind==='subtotal'){rows.push(totalRow('Subtotal',segment));segment=0;return;}segment+=lineAmount(l);var notes=es.sections.notes&&l.notes?'<br><span class="pdf-note">'+esc(l.notes)+'</span>':'';var fr=es.sections.fringes?(l.fringeIds||[]).map(function(id){var f=findFringe(id);return f?f.name:null;}).filter(Boolean):[];if(fr.length)notes+='<br><span class="pdf-note">Fringes: '+esc(fr.join(', '))+'</span>';rows.push('<tr><td></td><td>'+((l.groupIds||[]).length?exportTagHTML(b,l):'')+esc(l.description||'')+notes+'</td><td class="pdf-r">'+esc(l.qty??'')+'</td><td>'+esc(unitDisplayValue(l)||'')+'</td><td class="pdf-r">'+esc(l.x??'')+'</td><td class="pdf-r">'+fmt(l.rate||0)+'</td>'+totalCell(lineAmount(l),withActual?exportSummary([l],es):null)+'</tr>');});rows.push(totalRow(sub.name+' — Base Total',subAccountTotal(sub),'pdf-subtotal-row',withActual?exportSummary(sub.lines||[],es):null));});rows.push(totalRow(a.num+' — Account Base Total',accountSubtotal(a),'pdf-subtotal-row',withActual?exportSummary(manualLinesForAccount(a),es):null));if(es.sections.fringes){rows.push(totalRow(a.num+' — Fringes',fringeAmountForAccount(a)));rows.push(totalRow(a.num+' — Total Including Fringes',accountSubtotal(a)+fringeAmountForAccount(a),'pdf-grand-row',withActual?exportSummary(manualLinesForAccount(a),es):null));}groups.push(rows);});});
+      sections.push({forceBreak:true,forceBreakAfter:true,title:'<h2 class="pdf-h2">Account Details · '+esc(b.currency||'USD')+' · Budgeted amounts</h2>'+(withActual?'<p class="pdf-scope-note">'+actualNote.trim()+'</p>':''),groupedTable:{widths:full?(withActual?[9,26,6,8,4,12,17,18]:[11,36,6.5,10,4.5,14.5,17.5]):(withActual?[13,49,19,19]:[15,63,22]),headHtml:full?'<tr><th>Account</th><th>Description</th><th class="pdf-r">Qty</th><th>Unit</th><th class="pdf-r">X</th><th class="pdf-r">Rate</th><th class="pdf-r">Total</th>'+(withActual?'<th class="pdf-r">Actual</th>':'')+'</tr>':'<tr><th>Account</th><th>Description</th><th class="pdf-r">Total</th>'+(withActual?'<th class="pdf-r">Actual</th>':'')+'</tr>',groups:groups}});
     }
     function appendix(title,widths,head,rows){sections.push({forceBreak:true,title:'<h2 class="pdf-h2">'+esc(title)+'</h2>',table:{widths:widths,headHtml:head,rows:rows}});}
     if(es.sections.globals&&(b.globals||[]).length)appendix('Globals',[50,50],'<tr><th>Name</th><th>Value</th></tr>',b.globals.map(function(g){return '<tr><td>'+esc(g.name)+'</td><td>'+esc(g.value??'')+'</td></tr>';}));
@@ -3882,7 +3908,7 @@
       // Oversized text rows are divided into complete lines; amounts appear only once.
       function splitRow(row,firstCapacity){staging.innerHTML=tableHTML([row]);var tr=staging.querySelector('tbody tr'),cells=[...tr.cells],idx=cells.reduce(function(best,c,i){return c.textContent.length>cells[best].textContent.length?i:best;},0),words=(()=>{var copy=cells[idx].cloneNode(true);copy.querySelectorAll('br').forEach(function(br){br.replaceWith(document.createTextNode(' '));});return copy.textContent.split(/\s+/).filter(Boolean);})(),chunks=[],first=true;
         if(words.length<2)throw Error('A PDF row is too tall. Shorten its text or choose a smaller PDF text size.');
-        while(words.length){var lo=1,hi=words.length,best=0;while(lo<=hi){var mid=Math.floor((lo+hi)/2),copy=tr.cloneNode(true);copy.cells[idx].textContent=(first?'':'Continued: ')+words.slice(0,mid).join(' ');if(!first)[...copy.cells].forEach(function(c,i){if(i!==idx)c.textContent='';});if(measure(tableHTML([copy.outerHTML]))<=(first?firstCapacity:available-40)){best=mid;lo=mid+1;}else hi=mid-1;}if(!best)throw Error('PDF text cannot fit on one page. Choose a smaller PDF text size.');var copy=tr.cloneNode(true);copy.cells[idx].textContent=(first?'':'Continued: ')+words.splice(0,best).join(' ');if(!first)[...copy.cells].forEach(function(c,i){if(i!==idx)c.textContent='';});chunks.push(copy.outerHTML);first=false;}return chunks;}
+        while(words.length){var lo=1,hi=words.length,best=0;while(lo<=hi){var mid=Math.floor((lo+hi)/2),copy=tr.cloneNode(true);copy.cells[idx].textContent=(first?'':'Continued: ')+words.slice(0,mid).join(' ');if(first)[...tr.cells[idx].querySelectorAll('.pdf-tag-color')].reverse().forEach(function(tag){copy.cells[idx].prepend(tag.cloneNode(true));});if(!first)[...copy.cells].forEach(function(c,i){if(i!==idx)c.textContent='';});if(measure(tableHTML([copy.outerHTML]))<=(first?firstCapacity:available-40)){best=mid;lo=mid+1;}else hi=mid-1;}if(!best)throw Error('PDF text cannot fit on one page. Choose a smaller PDF text size.');var copy=tr.cloneNode(true);copy.cells[idx].textContent=(first?'':'Continued: ')+words.splice(0,best).join(' ');if(first)[...tr.cells[idx].querySelectorAll('.pdf-tag-color')].reverse().forEach(function(tag){copy.cells[idx].prepend(tag.cloneNode(true));});if(!first)[...copy.cells].forEach(function(c,i){if(i!==idx)c.textContent='';});chunks.push(copy.outerHTML);first=false;}return chunks;}
       for(var i=0;i<rows.length;i++){var row=rows[i],accountTotals=row.includes('Account Base Total');if(accountTotals){contextSub='';if(!fits(buf.concat(rows.slice(i,i+(rows[i+1]?.includes('— Fringes')?3:1))))&&(buf.length||blocks.length))nextPage();}var isAccount=/class="pdf-account-row/.test(row),isSub=/class="pdf-group-row/.test(row);if(isAccount||isSub){var lookahead=rows.slice(i,i+Math.min(isAccount?3:2,rows.length-i));if(measure(tableHTML(lookahead))<=available&&!fits(buf.concat(lookahead))&&(buf.length||blocks.length))nextPage(isAccount?'new-account':'new-sub');}
         var oversized=measure(tableHTML([row]))>available;
         if(oversized){var room=available-height-(buf.length?measure(tableHTML(buf)):0)-8;if(room<100&&(buf.length||blocks.length)){nextPage();room=available-40;}var chunks=splitRow(row,room);chunks.forEach(function(chunk,ci){if(!fits(buf.concat([chunk]))&&(buf.length||blocks.length))nextPage();buf.push(chunk);if(ci<chunks.length-1)nextPage();});}
@@ -3904,7 +3930,7 @@
     var landscape = es.orientation === 'landscape';
     var cls = 'pdf-export-root pdf-font-' + es.fontSize + (es.color === 'bw' ? ' pdf-bw' : '');
     overlay.className = cls;
-    var sections = buildPdfSections(b, es);
+    var sections = withExportActualCache(function(){return buildPdfSections(b, es);});
     var pages;
     try { pages = paginatePdfSections(sections, cls, landscape); } catch (e) { window.alert('PDF export could not finish: ' + e.message); return; }
     if (!pages.length) { window.alert('Select at least one populated section for the PDF.'); return; }
