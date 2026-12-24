@@ -1,0 +1,55 @@
+name: Stage export update
+on:
+  push:
+    branches: [work/export-actuals-v2-5]
+    paths: [.github/workflows/stage-export-v250.yml]
+permissions:
+  contents: write
+jobs:
+  stage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Verify and apply update
+        run: |
+          test "$(git rev-parse HEAD^)" = ce0f1ecf10071e1583266f8e8813466e27a70a5f
+          base64 --decode release-patches/export-v250.patch.b64 | gzip -d > /tmp/export.patch
+          echo '3a9524901949600ff88eae21953e1cd799dd64bc9b8ce63facc4aa80192d80a5  /tmp/export.patch' | sha256sum -c
+          git apply --check /tmp/export.patch
+          git apply /tmp/export.patch
+          rm release-patches/export-v250.patch.b64
+      - name: Install test dependencies
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund playwright
+          npx playwright install --with-deps chromium
+      - name: Test update
+        run: >-
+          node --test --test-concurrency=1
+          tests/payments-core.test.cjs tests/lifecycle-core.test.cjs
+          tests/simple-payment-core.test.cjs tests/manual-actuals-core.test.cjs
+          tests/payment-ledger-actuals.test.cjs tests/payment-edit-core.test.cjs
+          tests/payment-edit-ui.test.cjs tests/payment-attachment-delete-ui.test.cjs
+          tests/production-report.test.cjs tests/export-actuals-ui.test.cjs
+          tests/simple-actuals-ui.test.cjs tests/actuals-summary-ui.test.cjs
+          tests/simple-payments-ui.test.cjs tests/simple-backup-ui.test.cjs
+          tests/simple-guide.test.cjs tests/simple-calendar-design.test.cjs
+          tests/simple-navigation-zero.test.cjs tests/calendar-daily-local.test.cjs
+          tests/calendar-export-v115.test.cjs tests/calendar-v115.test.cjs
+          tests/timeline-calendar.test.cjs tests/budget-pdf.test.cjs tests/guide.test.cjs
+          tests/navigation.test.cjs tests/zero-lifecycle-v122.test.cjs
+      - name: Commit tested code to branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -u
+          git add tests/export-actuals-ui.test.cjs
+          git reset -- .github/workflows/release-mac.yml
+          git commit -m 'Add Actuals and visual controls to budget export'
+          git push origin HEAD:work/export-actuals-v2-5
