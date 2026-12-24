@@ -105,7 +105,7 @@ The production timeline shows phases, custom milestones and funding. Payment dat
 
 ### Downloads and backups
 
-Downloads offers payment reports and full budget or workspace backups. Payment reports can include previously saved contact information. A budget backup includes its payment history, documents and referenced contacts. A workspace backup additionally includes all budgets, folders, and unassigned contacts and agreements. Both can contain sensitive data. Test restoration on a separate copy. Calendar PDF, CSV and .ics downloads are in Timeline & Calendar. A calendar file is a snapshot, not live sync.
+Downloads offers payment reports and full budget or workspace backups. The Production report PDF covers the whole current budget, payment history, saved document files and referenced contact agreements, including sensitive and archived material. PDF, PNG, JPEG and text files are rendered when possible; other files are listed and embedded as originals. Missing, unreadable or unrenderable files are identified in the report. Embedded files may require a compatible PDF viewer. Review the report before sharing; it is not a restorable backup. Payment reports can include previously saved contact information. A budget backup includes its payment history, documents and referenced contacts. A workspace backup additionally includes all budgets, folders, and unassigned contacts and agreements. Both can contain sensitive data. Test restoration on a separate copy. Calendar PDF, CSV and .ics downloads are in Timeline & Calendar. A calendar file is a snapshot, not live sync.
 
 ## FAQ & troubleshooting
 
